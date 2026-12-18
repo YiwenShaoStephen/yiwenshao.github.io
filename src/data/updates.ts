@@ -17,6 +17,21 @@ export type UpdateEntry = {
 
 export const updates: UpdateEntry[] = [
   {
+    date: "2026-12",
+    kind: "paper",
+    body: '<a class="venue-badge" href="https://iclr.cc/Conferences/2027">ICLR 2027</a> 1 paper accepted: <a href="https://arxiv.org/pdf/2605.27741"><strong>Escape the Language Prior</strong></a>',
+  },
+  {
+    date: "2026-12",
+    kind: "paper",
+    body: '<a class="venue-badge" href="https://aaai.org/conference/aaai/aaai-27/">AAAI 2027</a> 1 paper accepted: <a href="https://arxiv.org/pdf/2606.10738"><strong>Spatial-Omni</strong></a>',
+  },
+  {
+    date: "2026-11",
+    kind: "experience",
+    body: '<a class="ecosystem-badge mono" href="https://www.nuancelabs.ai/"><img src="images/nuancelabs-icon.png" alt="" /><span>Nuance</span></a> Released <a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona"><strong>Nuplex 1.0</strong></a> (model behind <a href="https://emma.nuancelabs.ai/">Emma</a>/Nora), our full-duplex audiovisual foundation model.',
+  },
+  {
     date: "2026-04",
     kind: "experience",
     body: '<a class="ecosystem-badge mono" href="https://www.nuancelabs.ai/"><img src="images/nuancelabs-icon.png" alt="" /><span>Nuance</span></a> Joined <a href="https://www.nuancelabs.ai/">Nuance Labs</a> as Founding Research Scientist, building full-duplex multimodal LLMs.',

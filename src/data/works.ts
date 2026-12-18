@@ -32,6 +32,47 @@ export const recentWorks: WorkGroup[] = [
     works: [
       {
         title:
+          "Escape the Language Prior: Mitigating Late-Stage Modality Collapse in Audio Reasoning via Modality-Aware Policy Optimization",
+        authors:
+          'Cihan Xiao, <em class="me">Yiwen Shao</em>, Chenxing Li, Xiang He, Zhenwen Liang, Steve Yves, Sanjeev Khudanpur, Liefeng Bo',
+        description:
+          "Modality-Aware Policy Optimization (MAPO): RL post-training that focuses policy gradients on audio-critical tokens and keeps attention grounded, countering late-stage modality collapse in long audio reasoning.",
+        thumb: "",
+        venue: "ICLR 2027",
+        venueHref: "https://arxiv.org/pdf/2605.27741",
+        links: [
+          {
+            kind: "github",
+            href: "https://github.com/BorrisonXiao/MAPO-release",
+            label: "MAPO",
+          },
+        ],
+      },
+      {
+        title:
+          "Spatial-Omni: Spatial Audio Understanding Integration in Multimodal LLMs via FOA Encoding",
+        authors:
+          'Zhiyuan Zhu, Yixuan Chen, <em class="me">Yiwen Shao</em>, Wenxiang Guo, Changhao Pan, Yu Zhang, Yuxiang Wang, Wei Liu, Houhua Zhang, Chengkuan Zeng, Wenbo Cheng, Yunxi Liu, Rui Yang, Steve Yves, Liefeng Bo, Zhou Zhao',
+        description:
+          "Injects First-Order Ambisonics spatial audio into Omni LLMs as its own modality via a lightweight SO-Encoder, with 400K FOA clips and the 16-task SO-Bench.",
+        thumb: "",
+        venue: "AAAI 2027",
+        venueHref: "https://arxiv.org/pdf/2606.10738",
+        links: [
+          {
+            kind: "github",
+            href: "https://github.com/dieKarotte/Spatial-Omni",
+            label: "Spatial-Omni",
+          },
+          {
+            kind: "hf",
+            href: "https://huggingface.co/dieKarotte/Spatial-Omni",
+            label: "Spatial-Omni",
+          },
+        ],
+      },
+      {
+        title:
           "JAEGER: Joint 3D Audio-Visual Grounding and Reasoning in Simulated Physical Environments",
         authors:
           'Zhan Liu, Changli Tang, Yuxin Wang, Zhiyuan Zhu, Youjun Chen, <em class="me">Yiwen Shao<sup>†</sup></em>, Tianzi Wang, Lei Ke, Zengrui Jin, Chao Zhang<sup>†</sup>',
