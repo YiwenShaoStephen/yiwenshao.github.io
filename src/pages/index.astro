@@ -29,15 +29,6 @@ const postRows = posts
   )
   .slice(0, 3);
 
-let n = 0;
-const num = () => String(++n).padStart(2, "0");
-const secs = {
-  news: num(),
-  blog: num(),
-  oss: num(),
-  talks: num(),
-  xp: num(),
-};
 ---
 
 <Base>
@@ -62,11 +53,10 @@ const secs = {
 
     <!-- ───────────────── news ───────────────── -->
     <section class="sec" id="news">
-      <div class="sec-eyebrow">{secs.news} / NEWS</div>
       <h2 class="sec-title">Recent updates</h2>
       <ul class="news">
         {
-          updates.slice(0, 8).map((u) => (
+          [...updates.filter((u) => u.pinned), ...updates.filter((u) => !u.pinned)].slice(0, 8).map((u) => (
             <li>
               <span class="k" title={u.kind}>
                 {u.iconSrc ? (
@@ -81,7 +71,14 @@ const secs = {
                   <Icon name="linkedin" />
                 )}
               </span>
-              <span class="d">{u.date}</span>
+              <span class="d">
+                {u.date}
+                {u.pinned && (
+                  <span class="pin" title="Pinned" aria-label="Pinned">
+                    <Icon name="pin" />
+                  </span>
+                )}
+              </span>
               <span set:html={u.body} />
             </li>
           ))
@@ -91,7 +88,6 @@ const secs = {
 
     <!-- ───────────────── blog ───────────────── -->
     <section class="sec" id="blog">
-      <div class="sec-eyebrow">{secs.blog} / WRITING</div>
       <h2 class="sec-title">Blog</h2>
       {
         postRows.map((p) => {
@@ -125,7 +121,6 @@ const secs = {
 
     <!-- ───────────────── open source ───────────────── -->
     <section class="sec" id="oss">
-      <div class="sec-eyebrow">{secs.oss} / OPEN SOURCE</div>
       <h2 class="sec-title">Open source</h2>
       <ul class="oss">
         {
@@ -159,7 +154,6 @@ const secs = {
 
     <!-- ───────────────── talks ───────────────── -->
     <section class="sec" id="talks">
-      <div class="sec-eyebrow">{secs.talks} / TALKS</div>
       <h2 class="sec-title">Invited talks</h2>
       <ul>
         {
@@ -187,7 +181,7 @@ const secs = {
       </ul>
     </section>
 
-    <Career num={secs.xp} />
+    <Career />
 
       <footer class="site-footer">
         © 2026 Yiwen Shao ·

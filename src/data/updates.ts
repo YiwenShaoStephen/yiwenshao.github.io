@@ -12,6 +12,8 @@ export type UpdateEntry = {
   kind: UpdateKind;
   /** Optional override for the leftmost kind icon (e.g. company logo for a job-change entry). */
   iconSrc?: string;
+  /** Show at the top of the homepage news list, ahead of date order. */
+  pinned?: boolean;
   refs?: UpdateLink[][];
 };
 
@@ -19,21 +21,28 @@ export const updates: UpdateEntry[] = [
   {
     date: "2026-12",
     kind: "paper",
-    body: '<a class="venue-badge" href="https://iclr.cc/Conferences/2027">ICLR 2027</a> 1 paper accepted: <a href="https://arxiv.org/pdf/2605.27741"><strong>Escape the Language Prior</strong></a>',
+    body: '<a class="venue-badge" href="https://iclr.cc/Conferences/2027">ICLR 2027</a> 1 paper accepted: <a href="https://arxiv.org/pdf/2605.27741"><strong>Escape the Language Prior</strong></a> — modality-aware RL that keeps audio reasoning grounded in the audio.',
   },
   {
     date: "2026-12",
     kind: "paper",
-    body: '<a class="venue-badge" href="https://aaai.org/conference/aaai/aaai-27/">AAAI 2027</a> 1 paper accepted: <a href="https://arxiv.org/pdf/2606.10738"><strong>Spatial-Omni</strong></a>',
+    body: '<a class="venue-badge" href="https://aaai.org/conference/aaai/aaai-27/">AAAI 2027</a> 1 paper accepted: <a href="https://arxiv.org/pdf/2606.10738"><strong>Spatial-Omni</strong></a> — spatial audio (FOA) understanding for Omni LLMs.',
+  },
+  {
+    date: "2026-11",
+    kind: "paper",
+    body: '<a class="venue-badge" href="https://arxiv.org/pdf/2611.14908">Tech Report</a> <a href="https://arxiv.org/pdf/2611.14908"><strong>Hy ASR 3.0</strong></a> technical report released (I led audio encoder pretraining while at Tencent HY).',
   },
   {
     date: "2026-11",
     kind: "experience",
-    body: '<a class="ecosystem-badge mono" href="https://www.nuancelabs.ai/"><img src="images/nuancelabs-icon.png" alt="" /><span>Nuance</span></a> Released <a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona"><strong>Nuplex 1.0</strong></a> (model behind <a href="https://emma.nuancelabs.ai/">Emma</a>/Nora), our full-duplex audiovisual foundation model.',
+    pinned: true,
+    body: '<a class="ecosystem-badge mono" href="https://www.nuancelabs.ai/"><img src="images/nuancelabs-icon.png" alt="" /><span>Nuance</span></a> Released <a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona"><strong>Nuplex 1.0</strong></a> (model behind <a href="https://app.nuancelabs.ai/">Emma/Nora</a>), our full-duplex audiovisual foundation model.',
   },
   {
     date: "2026-04",
     kind: "experience",
+    pinned: true,
     body: '<a class="ecosystem-badge mono" href="https://www.nuancelabs.ai/"><img src="images/nuancelabs-icon.png" alt="" /><span>Nuance</span></a> Joined <a href="https://www.nuancelabs.ai/">Nuance Labs</a> as Founding Research Scientist, building full-duplex multimodal LLMs.',
   },
   {

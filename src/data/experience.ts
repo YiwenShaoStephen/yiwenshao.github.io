@@ -18,7 +18,7 @@ export const experience: ExperienceItem[] = [
     orgHref: "https://www.nuancelabs.ai/",
     period: "2026.04 — Present",
     description:
-      "Building full-duplex multimodal LLMs.",
+      "Leading Nuplex, our full-duplex audiovisual foundation model.",
     logo: "images/nuancelabs-logo.png",
   },
   {
@@ -34,9 +34,9 @@ export const experience: ExperienceItem[] = [
       },
     ],
     bullets: [
-      '<strong><a href="https://cloud.tencent.com/document/product/1093/135476">Hy ASR 3.0</a></strong>: Lead audio encoder pretraining; contributor on post-training (SFT, RL).',
+      '<strong><a href="https://cloud.tencent.com/document/product/1093/135476">Hy ASR 3.0</a></strong> (<a href="https://arxiv.org/pdf/2611.14908">tech report</a>): Lead audio encoder pretraining; contributor on post-training (SFT, RL).',
       '<strong>AI Lab Frontier Exploration</strong>: Lead speech &amp; audio understanding for the native MLLM; founded <a class="ecosystem-badge" href="https://github.com/AudenAI/Auden"><img src="images/auden-logo.png" alt="" /><span>Auden</span></a>.',
-      "<strong>Hunyuan Speech 1.0</strong>: Tencent's first LLM-ASR; 0&rarr;1 launch in <a href=\"https://yuanbao.tencent.com/\">Yuanbao</a>. Main ASR contributor.",
+      "<strong>HY Speech 1.0</strong>: Tencent's first LLM-ASR; 0&rarr;1 launch in <a href=\"https://yuanbao.tencent.com/\">Yuanbao</a>. Main ASR contributor.",
     ],
     logo: "images/tencent-logo.png",
   },

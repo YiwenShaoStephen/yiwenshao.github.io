@@ -6,31 +6,36 @@ import GithubActivity from "./GithubActivity.astro";
 <section class="sec about" id="about">
   <div class="sec-eyebrow">ABOUT</div>
 
-  <p>
-    I'm currently a {site.role} at <a href={site.affiliation.href}>{site.affiliation.name}</a>,
-    building <strong>full-duplex multimodal LLMs</strong>.
-  </p>
+  <ul class="about-points">
+    <li class="now">
+      I'm a {site.role} at <a href={site.affiliation.href}>{site.affiliation.name}</a>,
+      where I lead <a
+        href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona"><strong>Nuplex</strong></a>,
+      our full-duplex audiovisual foundation model behind <a
+        href="https://app.nuancelabs.ai/">Emma/Nora</a>.
+    </li>
 
-  <p>
-    Previously Audio Understanding Lead at <a
-      href="https://github.com/Tencent-Hunyuan">Tencent HY &amp; AI Lab</a>,
-    working under <a
-      href="https://scholar.google.com/citations?user=tMY31_gAAAAJ">Dong Yu (俞栋)</a>
-    on <strong>audio representation learning</strong> and <strong>large
-    audio-language models</strong>. I founded <a
-      class="ecosystem-badge"
-      href="https://github.com/AudenAI/Auden"><img src="images/auden-logo.png" alt="" /><span
-      >Auden</span></a>, was a core contributor to the 0&rarr;1
-    launch of Hunyuan Speech 1.0, and led the audio encoder for <a
-      href="https://cloud.tencent.com/document/product/1093/135476">Hy ASR 3.0</a>.
-  </p>
+    <li>
+      Previously Audio Understanding Lead at <a
+        href="https://github.com/Tencent-Hunyuan">Tencent HY &amp; AI Lab</a>
+      under <a
+        href="https://scholar.google.com/citations?user=tMY31_gAAAAJ">Dong Yu (俞栋)</a>,
+      on <strong>audio representation learning</strong> and <strong>large
+      audio-language models</strong>. I founded <a
+        class="ecosystem-badge"
+        href="https://github.com/AudenAI/Auden"><img src="images/auden-logo.png" alt="" /><span
+        >Auden</span></a>, was a core contributor to the 0&rarr;1 launch of HY Speech 1.0,
+      and led the audio encoder for <a
+        href="https://cloud.tencent.com/document/product/1093/135476">Hy ASR 3.0</a>.
+    </li>
 
-  <p>
-    Ph.D. from <a href="https://www.clsp.jhu.edu/">JHU CLSP</a>, advised by <a
-      href="https://danielpovey.com/">Daniel Povey</a> and <a
-      href="https://www.clsp.jhu.edu/people/sanjeev-khudanpur/">Sanjeev
-    Khudanpur</a> — focused on ASR and audio understanding.
-  </p>
+    <li>
+      Ph.D. from <a href="https://www.clsp.jhu.edu/">JHU CLSP</a>, advised by <a
+        href="https://danielpovey.com/">Daniel Povey</a> and <a
+        href="https://www.clsp.jhu.edu/people/sanjeev-khudanpur/">Sanjeev
+      Khudanpur</a>, focused on ASR and audio understanding.
+    </li>
+  </ul>
 
   <div class="topics">
     {site.topics.map((t) => <span>{t}</span>)}

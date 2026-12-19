@@ -1,10 +1,6 @@
 ---
 import { experience, education, type ExperienceItem } from "../data/experience";
 
-interface Props {
-  num: string;
-}
-const { num } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const columns: { title: string; entries: ExperienceItem[] }[] = [
@@ -14,7 +10,6 @@ const columns: { title: string; entries: ExperienceItem[] }[] = [
 ---
 
 <section class="sec" id="experience">
-  <div class="sec-eyebrow">{num} / CAREER</div>
   <h2 class="sec-title">Experience &amp; education</h2>
 
   <div class="cols">

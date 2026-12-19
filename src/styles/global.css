@@ -355,8 +355,30 @@ a:hover {
 }
 
 /* about */
-.about p { margin: 0 0 0.7rem; color: var(--fg-2); font-size: 0.95rem; }
-.about p:first-child { color: var(--fg); }
+.about-points {
+  list-style: none;
+  margin: 0.3rem 0 1.1rem;
+  padding: 0;
+}
+.about-points li {
+  position: relative;
+  padding-left: 1.1rem;
+  margin-bottom: 0.65rem;
+  color: var(--fg-2);
+  font-size: 0.95rem;
+}
+.about-points li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  background: var(--fg-3);
+}
+.about-points li.now { color: var(--fg); font-size: 1.02rem; }
+.about-points li.now::before { background: var(--accent); }
+.about-points a { white-space: nowrap; }
 .topics {
   display: flex;
   flex-wrap: wrap;
@@ -407,6 +429,12 @@ a:hover {
   font-size: 0.74rem;
   color: var(--fg-3);
   white-space: nowrap;
+}
+.news .pin {
+  display: inline-flex;
+  margin-left: 3px;
+  vertical-align: -1px;
+  color: var(--accent);
 }
 
 /* logo chip — keeps brand logos legible in dark mode */
