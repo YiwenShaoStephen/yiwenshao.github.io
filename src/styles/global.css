@@ -492,6 +492,56 @@ a:hover {
   color: var(--fg-2);
 }
 .post-card .langs a:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+/* card with a cover image: the date and title sit on the image, X-style */
+.post-card.has-cover { position: relative; padding: 0; overflow: hidden; }
+.post-card.has-cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  background: #fff;
+}
+.post-card .card-link { position: absolute; inset: 0; z-index: 1; }
+.post-card .cover-text {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  pointer-events: none;
+  padding: 1.5rem 1.25rem 0.8rem;
+  background: linear-gradient(to top, rgba(14, 20, 34, 0.93) 0%, rgba(14, 20, 34, 0.8) 64%, rgba(14, 20, 34, 0) 100%);
+}
+.post-card .cover-text .meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.post-card .cover-text .d { color: rgba(255, 255, 255, 0.72); }
+.post-card .cover-text h3 {
+  color: #fff;
+  margin: 0.1rem 0 0;
+  font-size: 1.55rem;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+.post-card.has-cover:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.post-card .cover-text .langs { display: flex; gap: 0.4rem; margin: 0; }
+.post-card .cover-text .langs a {
+  pointer-events: auto;
+  color: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.post-card .cover-text .langs a:hover { color: #fff; border-color: #fff; }
+.post-card .cover-text .draft { color: #ffb59d; }
+.post-card .draft {
+  margin-left: 0.6rem;
+  color: var(--highlight);
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .post-card .cover-text h3 { font-size: 1.2rem; }
+  .post-card .cover-text { padding: 1.2rem 1rem 0.65rem; }
+}
 
 /* open source */
 .oss li {

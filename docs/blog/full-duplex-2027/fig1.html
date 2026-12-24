@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>System 1 talks. System 2 thinks.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif}
+.wrap{margin:0;padding:0}
+figure{margin:0}
+.card{background:#fff;border:1px solid #e4e4e8;border-radius:18px;overflow:hidden}
+svg{display:block;width:100%;height:auto;font-family:inherit}
+figcaption{font-size:14.5px;line-height:1.5;color:#6b7280;margin:14px 6px 0}
+figcaption b{color:#374151;font-weight:600}
+.mono{font-family:"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.bt{font-size:15.5px;font-weight:650;fill:#1f2328}
+.bs{font-size:12.5px;fill:#8a919a}
+.lbl{font-size:12.5px;fill:#8a919a}
+.cap{font-size:13.5px;fill:#1f2328}
+.capS1{fill:#2456a6;font-weight:600}
+.chip{font-size:11.5px}
+.pay{font-size:12px;fill:#4c5560}
+.meta{font-size:11.5px;fill:#8a919a}
+.ann{font-size:12.5px;fill:#4c5560}
+.tick{font-size:11px;fill:#8a919a;font-variant-numeric:tabular-nums}
+.step{font-size:11.5px;font-weight:600}
+.cred{font-size:12px;fill:#a0a6ad}
+#pp{cursor:pointer}
+#scrub{cursor:pointer}
+</style></head><body>
+<div class="wrap"><figure>
+<div class="card"><svg id="fig" viewBox="0 0 1232 610" xmlns="http://www.w3.org/2000/svg" role="img"
+ aria-label="Animated figure. System 1, a full-duplex model, listens and speaks on an 80 ms frame clock. It delegates a flight search to System 2, a reasoning agent, through an async harness, keeps talking, backchannels while the user speaks, forwards a new constraint mid-task, and speaks the result as soon as it returns."></svg></div>
+</figure></div>
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('fig');
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  (parent || svg).appendChild(e);
+  return e;
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = v => (Math.round(v * 10) / 10).toFixed(1) + ' s';
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const q = new URLSearchParams(location.search);
+const CAPTURE = q.has('capture') || q.has('t');
+
+// ---------------- palette & geometry ----------------
+const C = { ink:'#1f2328', ink2:'#4c5560', ink3:'#8a919a', line:'#e4e4e8',
+  user:'#8f969e', userG:'#e6e8eb',
+  s1:'#2456a6', s1b:'#86a5d8', s1G:'#e1e8f4', s1Idle:'#c9d3e3', listen:'#b9c1cc',
+  s2:'#a8452c', s2L:'#f7e8e2', s2G:'#f3e4de', s2Idle:'#ecd6cd' };
+const X0 = 170, X1 = 1200, T = 15, PX = (X1 - X0) / T, X = t => X0 + t * PX;
+const Y = { uCap:252, uWave:278, s1Cap:320, s1Wave:346, frm:368, frmH:10, pill:394, pillH:18,
+            step:428, stepH:22, tok:456, tokH:10, annA:496, annB:518, axis:546, scrub:590 };
+const WH = 13;                       // waveform half-height
+const BOX = { y0:58, y1:188, s1:[220, 470], h:[530, 900], s2:[960, 1204] };
+const WIRE = { top:100, bot:154, left:28 };
+const FRAME = 0.08;
+const HOLD_END = 18.6, LOOP = 19.2;
+
+// ---------------- the conversation (seconds) ----------------
+const USER = [
+  { segs: [[0.2, 2.8, '“Find a flight to Tokyo, Friday, under $900.”']] },
+  { segs: [[5.0, 5.55, '“Morning.'], [6.1, 7.7, 'Oh, and an aisle seat.”']] },
+];
+const SYS1 = [
+  { segs: [[3.1, 4.5, '“On it. Morning or evening?”']] },
+  { segs: [[5.7, 6.2, null]], bc: true },
+  { segs: [[8.3, 10.8, '“Morning, aisle. 11 fares so far.”']] },
+  { segs: [[11.7, 14.6, '“Found one: $860, aisle 34C.”']] },
+];
+const TASK = { t0: 3.0, t1: 11.4 };
+const STEPS = [
+  { t0: 3.0,   t1: 3.6,   kind:'think', label:'plan',             box:'plan the search' },
+  { t0: 3.6,   t1: 6.3,   kind:'tool',  label:'search_flights()', box:'search_flights(TYO, Fri)' },
+  { t0: 6.3,   t1: 8.0,   kind:'think', label:'rank',             box:'rank 214 fares' },
+  { t0: 8.1,   t1: 8.9,   kind:'think', label:'re-plan',          box:'re-plan: AM, aisle' },
+  { t0: 8.9,   t1: 10.45, kind:'tool',  label:'seat_map()',       box:'seat_map(3 options)' },
+  { t0: 10.45, t1: 11.4,  kind:'think', label:'compose',          box:'compose the answer' },
+];
+const EVENTS = [
+  { t: 2.9,  dir:'down', name:'delegate', pay:'#1 {to:"TYO", day:"Fri", max:900}' },
+  { t: 6.3,  dir:'up',   name:'progress', pay:'#1 {fares:214, under_max:11}' },
+  { t: 8.0,  dir:'down', name:'update',   pay:'#1 {depart:"AM", seat:"aisle"}' },
+  { t: 11.4, dir:'up',   name:'result',   pay:'#1 {fare:860, seat:"34C"}' },
+];
+const ANN = [
+  { t: 2.9,  row:'A', y: Y.pill + Y.pillH, text: 'delegates, then replies in 0.3 s' },
+  { t: 5.95, row:'B', y: Y.s1Wave + 8,     text: '“mm-hm”: backchannel while the user talks' },
+  { t: 8.0,  row:'A', y: Y.step + Y.stepH, text: 'new constraint mid-task: System 2 re-plans' },
+  { t: 11.4, row:'B', y: Y.pill + Y.pillH, text: 'result lands, spoken 0.3 s later' },
+];
+
+// speech activity
+const speech = [];
+USER.forEach(u => u.segs.forEach(s => speech.push({ a:s[0], b:s[1], who:'u' })));
+SYS1.forEach(u => u.segs.forEach(s => speech.push({ a:s[0], b:s[1], who: u.bc ? 'bc' : 's1' })));
+const who = t => { for (const s of speech) if (t >= s.a && t < s.b) return s.who; return null; };
+const s1State = t => { const w = who(t); return w === 's1' ? 'speak' : w === 'bc' ? 'bc' : 'listen'; };
+
+// ---------------- defs ----------------
+const defs = el('defs', {});
+function marker(id, col) {
+  const m = el('marker', { id, viewBox:'0 0 10 10', refX:'8', refY:'5', markerWidth:'6', markerHeight:'6', orient:'auto-start-reverse' }, defs);
+  el('path', { d:'M0,0 L10,5 L0,10 z', fill: col }, m);
+}
+marker('mUser', C.user); marker('mS1', C.s1); marker('mS2', C.s2); marker('mInk', '#b9bec5');
+const revealRect = el('rect', { x: X0 - 3, y: 0, width: 0, height: 610 }, el('clipPath', { id:'reveal' }, defs));
+
+const gS = el('g', {});            // static + ghosts
+const gL = el('g', {});            // annotation leaders (under rows)
+const gD = el('g', {});            // dynamic
+const gClip = el('g', { 'clip-path':'url(#reveal)' }, gD);
+
+// ---------------- architecture ----------------
+el('text', { x:28, y:34, class:'cred' }, gS, 'Yiwen Shao · yiwenshaostephen.github.io');
+
+// wires
+function wire(x1, y, x2, col, m) {
+  return el('line', { x1, y1:y, x2, y2:y, stroke: col, 'stroke-width':1.6, 'marker-end': `url(#${m})` }, gS);
+}
+wire(WIRE.left, WIRE.top, BOX.s1[0] - 2, C.user, 'mUser');
+wire(BOX.s1[0], WIRE.bot, WIRE.left + 2, C.s1, 'mS1');
+el('text', { x: WIRE.left, y: WIRE.top - 10, class:'lbl' }, gS, 'user audio');
+el('text', { x: WIRE.left, y: WIRE.bot + 22, class:'lbl' }, gS, 'System 1 audio');
+wire(BOX.s1[1], WIRE.top, BOX.h[0] - 2, '#b9bec5', 'mInk');
+wire(BOX.h[0], WIRE.bot, BOX.s1[1] + 2, '#b9bec5', 'mInk');
+wire(BOX.h[1], WIRE.top, BOX.s2[0] - 2, '#b9bec5', 'mInk');
+wire(BOX.s2[0], WIRE.bot, BOX.h[1] + 2, '#b9bec5', 'mInk');
+
+// System 1 box
+const s1Box = el('rect', { x: BOX.s1[0], y: BOX.y0, width: BOX.s1[1] - BOX.s1[0], height: BOX.y1 - BOX.y0, rx:14, fill:'#fff', stroke: C.s1Idle, 'stroke-width':1.6 }, gS);
+let tx = el('text', { x: BOX.s1[0] + 20, y: 88, class:'bt' }, gS, 'System 1');
+el('tspan', { class:'bs', dx: 8 }, tx, 'full-duplex model');
+el('text', { x: BOX.s1[0] + 20, y: 108, class:'bs' }, gS, 'listens and speaks every 80 ms');
+const s1Cells = [];
+for (let i = 0; i < 16; i++) s1Cells.push(el('rect', { x: BOX.s1[0] + 20 + i * 14, y: 122, width:10, height:10, rx:2, fill:'#eef1f5' }, gS));
+const s1Dot = el('circle', { cx: BOX.s1[0] + 24, cy: 161, r: 4, fill: C.listen }, gS);
+const s1StateTx = el('text', { x: BOX.s1[0] + 34, y: 165, class:'bs' }, gS, 'listening');
+const s1Frame = el('text', { x: BOX.s1[1] - 20, y: 165, class:'meta mono', 'text-anchor':'end' }, gS, 'frame 0');
+
+// harness box
+el('rect', { x: BOX.h[0], y: BOX.y0, width: BOX.h[1] - BOX.h[0], height: BOX.y1 - BOX.y0, rx:14, fill:'#fff', stroke:'#9aa0a6', 'stroke-width':1.3, 'stroke-dasharray':'6 5' }, gS);
+tx = el('text', { x: BOX.h[0] + 20, y: 88, class:'bt' }, gS, 'Async harness');
+el('tspan', { class:'bs', dx: 8 }, tx, 'typed events');
+const CHIP_NAMES = ['delegate', 'update', 'cancel', 'progress', 'result'];
+const chips = {};
+{
+  let cx = BOX.h[0] + 20;
+  for (const n of CHIP_NAMES) {
+    const g = el('g', {}, gS);
+    const t2 = el('text', { x: 0, y: 117, class:'chip mono', 'text-anchor':'middle' }, null, n);
+    const r = el('rect', { x: cx, y: 104, width: 10, height: 18, rx: 9, fill:'#fff', stroke:'#e1e3e8', 'stroke-width':1.2 }, g);
+    g.appendChild(t2);
+    chips[n] = { g, r, t: t2, x: cx };
+    cx += 0; // laid out after fonts load
+  }
+}
+const hPay = el('text', { x: BOX.h[0] + 20, y: 148, class:'pay mono' }, gS, '');
+const hMeta = el('text', { x: BOX.h[0] + 20, y: 168, class:'meta' }, gS, '');
+
+// System 2 box
+const s2Box = el('rect', { x: BOX.s2[0], y: BOX.y0, width: BOX.s2[1] - BOX.s2[0], height: BOX.y1 - BOX.y0, rx:14, fill:'#fff', stroke: C.s2Idle, 'stroke-width':1.6 }, gS);
+tx = el('text', { x: BOX.s2[0] + 20, y: 88, class:'bt' }, gS, 'System 2');
+el('tspan', { class:'bs', dx: 8 }, tx, 'reasoning agent');
+el('text', { x: BOX.s2[0] + 20, y: 108, class:'bs' }, gS, 'works in steps, in the background');
+const s2ChipR = el('rect', { x: BOX.s2[0] + 20, y: 120, width: 40, height: 22, rx: 6, fill:'#f3f4f6' }, gS);
+const s2ChipT = el('text', { x: BOX.s2[0] + 30, y: 135, class:'chip' }, gS, 'idle');
+const s2Timer = el('text', { x: BOX.s2[0] + 20, y: 168, class:'meta mono' }, gS, 'no task');
+
+// ---------------- timeline: static parts and ghosts ----------------
+const rowLabel = (y, s) => el('text', { x: 150, y, class:'lbl', 'text-anchor':'end' }, gS, s);
+rowLabel(Y.uWave + 4, 'user');
+rowLabel(Y.s1Wave + 4, 'System 1');
+rowLabel(Y.frm + 9, '80 ms frames');
+rowLabel(Y.pill + 13, 'harness');
+rowLabel(Y.step + 15, 'System 2');
+rowLabel(Y.tok + 9, 'tokens');
+el('line', { x1: X0, y1: Y.uWave, x2: X1, y2: Y.uWave, stroke:'#f0f1f3' }, gS);
+el('line', { x1: X0, y1: Y.s1Wave, x2: X1, y2: Y.s1Wave, stroke:'#f0f1f3' }, gS);
+
+// axis
+el('line', { x1: X0, y1: Y.axis, x2: X1, y2: Y.axis, stroke:'#e1e3e8', 'stroke-width':1 }, gS);
+for (let s = 0; s <= T; s++) {
+  el('line', { x1: X(s), y1: Y.axis, x2: X(s), y2: Y.axis + 4, stroke:'#c9cdd3' }, gS);
+  el('text', { x: X(s), y: Y.axis + 17, class:'tick', 'text-anchor':'middle' }, gS, String(s));
+}
+rowLabel(Y.axis + 17, 'time (s)');
+
+// waveforms (ghost + revealed)
+function wave(segs, yc, col, ghost, seed, gain) {
+  const r = rng(seed);
+  for (const [a, b] of segs) {
+    const syl = [];
+    for (let c = a + 0.06; c < b - 0.03; c += 0.13 + r() * 0.12) syl.push([c, 0.45 + r() * 0.55, 0.035 + r() * 0.03]);
+    for (let x = X(a); x <= X(b); x += 3) {
+      const t = (x - X0) / PX;
+      let env = 0;
+      for (const [c, amp, w] of syl) env += amp * Math.exp(-((t - c) ** 2) / (2 * w * w));
+      env = Math.min(1, env) * clamp((t - a) / 0.05, 0, 1) * clamp((b - t) / 0.05, 0, 1);
+      const h = Math.max(1, WH * gain * env * (0.65 + 0.35 * r()));
+      el('rect', { x: x - 1, y: yc - h, width: 2, height: 2 * h, rx: 1, fill: ghost }, gS);
+      el('rect', { x: x - 1, y: yc - h, width: 2, height: 2 * h, rx: 1, fill: col }, gClip);
+    }
+  }
+}
+USER.forEach((u, i) => wave(u.segs, Y.uWave, C.user, C.userG, 11 + i * 7, 1));
+SYS1.forEach((u, i) => wave(u.segs, Y.s1Wave, u.bc ? C.s1b : C.s1, C.s1G, 41 + i * 13, u.bc ? 0.55 : 1));
+
+// frame cells
+const NF = Math.round(T / FRAME);
+for (let k = 0; k < NF; k++) {
+  const tc = k * FRAME + FRAME / 2, st = s1State(tc);
+  const x = X(k * FRAME) + 0.7, w = PX * FRAME - 1.4;
+  el('rect', { x, y: Y.frm, width: w, height: Y.frmH, rx: 1.2, fill: '#f0f2f5' }, gS);
+  el('rect', { x, y: Y.frm, width: w, height: Y.frmH, rx: 1.2,
+               fill: st === 'speak' ? C.s1 : st === 'bc' ? C.s1b : '#d3d8df' }, gClip);
+}
+
+// System 2 steps (ghost + revealed) and tokens
+const stepEls = [];
+for (const s of STEPS) {
+  const x = X(s.t0) + 1, w = X(s.t1) - X(s.t0) - 2;
+  const tool = s.kind === 'tool';
+  el('rect', { x, y: Y.step, width: w, height: Y.stepH, rx: 5, fill: tool ? '#fff' : C.s2G, stroke: tool ? C.s2G : 'none', 'stroke-width': 1.2 }, gS);
+  const gt = el('text', { x: x + 6, y: Y.step + 15, class: 'step' + (tool ? ' mono' : ''), fill: '#d9b8ad' }, gS, s.label);
+  el('rect', { x, y: Y.step, width: w, height: Y.stepH, rx: 5, fill: tool ? C.s2L : C.s2, stroke: tool ? C.s2 : 'none', 'stroke-width': 1.2 }, gClip);
+  el('text', { x: x + 6, y: Y.step + 15, class: 'step' + (tool ? ' mono' : ''), fill: tool ? C.s2 : '#fff' }, gClip, s.label);
+  stepEls.push({ s, w, gt });
+}
+{
+  const r = rng(97);
+  for (const s of STEPS) {
+    if (s.kind === 'think') {
+      for (let t = s.t0 + 0.02; t < s.t1 - 0.02; t += 0.025 + r() * 0.06) {
+        const h = 3 + r() * (Y.tokH - 3);
+        el('rect', { x: X(t) - 0.7, y: Y.tok + Y.tokH - h, width: 1.4, height: h, fill: C.s2G }, gS);
+        el('rect', { x: X(t) - 0.7, y: Y.tok + Y.tokH - h, width: 1.4, height: h, fill: C.s2 }, gClip);
+      }
+    } else {
+      const a = { x1: X(s.t0) + 3, y1: Y.tok + Y.tokH - 1, x2: X(s.t1) - 3, y2: Y.tok + Y.tokH - 1, 'stroke-width': 1.2, 'stroke-dasharray': '2 4' };
+      el('line', Object.assign({ stroke: C.s2G }, a), gS);
+      el('line', Object.assign({ stroke: C.s2 }, a), gClip);
+    }
+  }
+}
+
+// harness pills on the timeline, with connectors
+const pills = EVENTS.map(e => {
+  const down = e.dir === 'down', col = down ? C.s1 : C.s2, x = X(e.t);
+  const ghostG = el('g', { opacity: 0.28 }, gS);
+  const g = el('g', { opacity: 0 }, gD);
+  const mk = (parent, fill, txt) => {
+    const yTop = Y.frm + Y.frmH + 3, yBot = Y.step - 3;
+    if (down) {
+      el('line', { x1: x, y1: yTop, x2: x, y2: Y.pill - 1, stroke: col, 'stroke-width': 1.3 }, parent);
+      el('line', { x1: x, y1: Y.pill + Y.pillH + 1, x2: x, y2: yBot, stroke: col, 'stroke-width': 1.3, 'marker-end': 'url(#mS1)' }, parent);
+    } else {
+      el('line', { x1: x, y1: yBot, x2: x, y2: Y.pill + Y.pillH + 1, stroke: col, 'stroke-width': 1.3 }, parent);
+      el('line', { x1: x, y1: Y.pill - 1, x2: x, y2: yTop, stroke: col, 'stroke-width': 1.3, 'marker-end': 'url(#mS2)' }, parent);
+    }
+    const r = el('rect', { x: x - 30, y: Y.pill, width: 60, height: Y.pillH, rx: 9, fill, stroke: col, 'stroke-width': 1.2 }, parent);
+    const t2 = el('text', { x, y: Y.pill + 13, class: 'chip mono', 'text-anchor': 'middle', fill: txt }, parent, e.name);
+    return { r, t2 };
+  };
+  const gh = mk(ghostG, '#fff', col);
+  const fu = mk(g, col, '#fff');
+  return { e, x, g, parts: [gh, fu] };
+});
+
+// annotations
+const anns = ANN.map(a => {
+  const x = X(a.t), yT = a.row === 'A' ? Y.annA : Y.annB;
+  const lead = el('line', { x1: x, y1: a.y + 2, x2: x, y2: yT - 12, stroke: '#c4c8ce', 'stroke-width': 1, 'stroke-dasharray': '2 3', opacity: 0 }, gL);
+  const t2 = el('text', { x, y: yT, class: 'ann', 'text-anchor': 'middle', opacity: 0 }, gD, a.text);
+  return { a, lead, t2 };
+});
+
+// captions, word by word
+const words = [];
+function caption(segs, y, cls) {
+  if (segs[0][2] == null) return;
+  const t2 = el('text', { x: X(segs[0][0]), y, class: cls }, gD);
+  let first = true;
+  for (const [a, b, str] of segs) {
+    const ws = str.split(' '), tot = ws.reduce((n, w) => n + w.length + 1, 0);
+    let acc = 0;
+    for (const w of ws) {
+      const tw = a + (b - a) * (acc / tot);
+      acc += w.length + 1;
+      words.push([el('tspan', {}, t2, (first ? '' : ' ') + w), tw]);
+      first = false;
+    }
+  }
+}
+USER.forEach(u => caption(u.segs, Y.uCap, 'cap'));
+SYS1.forEach(u => caption(u.segs, Y.s1Cap, 'cap capS1'));
+
+// playhead
+const ph = el('line', { x1: 0, y1: 236, x2: 0, y2: Y.axis, stroke: C.ink, 'stroke-width': 1.1, opacity: 0.5 }, gD);
+
+// wire packets
+const userDots = [], s1Dots = [];
+for (let i = 0; i < 12; i++) {
+  userDots.push(el('circle', { cx: 0, cy: WIRE.top, r: 2.6, fill: C.user, opacity: 0 }, gD));
+  s1Dots.push(el('circle', { cx: 0, cy: WIRE.bot, r: 2.6, fill: C.s1, opacity: 0 }, gD));
+}
+const evDots = EVENTS.map(e => el('rect', { x: 0, y: 0, width: 16, height: 9, rx: 4.5, fill: e.dir === 'down' ? C.s1 : C.s2, opacity: 0 }, gD));
+
+// scrubber + pause button
+el('line', { x1: 28, y1: Y.scrub, x2: 1204, y2: Y.scrub, stroke: '#ececf0', 'stroke-width': 2, 'stroke-linecap': 'round' }, gS);
+const scrubHit = el('rect', { id: 'scrub', x: 28, y: Y.scrub - 10, width: 1176, height: 20, fill: 'transparent' }, gS);
+const scrubDot = el('circle', { cx: 28, cy: Y.scrub, r: 4.5, fill: '#9aa0a6' }, gS);
+const pp = el('g', { id: 'pp', transform: 'translate(1192,30)' }, gS);
+el('circle', { r: 13, fill: '#fff', stroke: '#e1e3e8', 'stroke-width': 1.2 }, pp);
+const ppPause = el('g', {}, pp);
+el('rect', { x: -4.5, y: -5, width: 3, height: 10, rx: 1, fill: '#8a919a' }, ppPause);
+el('rect', { x: 1.5, y: -5, width: 3, height: 10, rx: 1, fill: '#8a919a' }, ppPause);
+const ppPlay = el('path', { d: 'M-3,-5.5 L5,0 L-3,5.5 z', fill: '#8a919a', style: 'display:none' }, pp);
+if (CAPTURE) pp.style.display = 'none';
+
+// layout once fonts are ready
+function layout() {
+  let cx = BOX.h[0] + 20;
+  for (const n of CHIP_NAMES) {
+    const c = chips[n], w = c.t.getComputedTextLength() + 14;
+    c.r.setAttribute('x', cx); c.r.setAttribute('width', w);
+    c.t.setAttribute('x', cx + w / 2);
+    if (n === 'cancel') c.r.setAttribute('stroke-dasharray', '3 3');
+    cx += w + 5;
+  }
+  for (const p of pills) for (const part of p.parts) {
+    const w = part.t2.getComputedTextLength() + 16;
+    part.r.setAttribute('x', p.x - w / 2); part.r.setAttribute('width', w);
+  }
+}
+
+// ---------------- render ----------------
+function render(tt) {
+  const t = clamp(tt, 0, T);
+  const fade = tt > HOLD_END ? clamp(1 - (tt - HOLD_END) / (LOOP - HOLD_END), 0, 1) : 1;
+  gD.setAttribute('opacity', fade); gL.setAttribute('opacity', fade);
+  revealRect.setAttribute('width', Math.max(0, X(t) - X0 + 3));
+  for (const [sp, tw] of words) sp.setAttribute('opacity', clamp((t - tw) / 0.12, 0, 1));
+
+  // timeline
+  ph.setAttribute('x1', X(t)); ph.setAttribute('x2', X(t));
+  ph.style.display = tt < T ? '' : 'none';
+  for (const p of pills) p.g.setAttribute('opacity', clamp((t - p.e.t) / 0.15, 0, 1));
+  for (const a of anns) {
+    const o = clamp((t - a.a.t) / 0.3, 0, 1);
+    a.lead.setAttribute('opacity', o); a.t2.setAttribute('opacity', o);
+  }
+
+  // System 1 box (its clock never stops)
+  const st = tt < T ? s1State(t) : 'listen';
+  const stCol = st === 'speak' ? C.s1 : st === 'bc' ? C.s1b : C.listen;
+  s1Box.setAttribute('stroke', st === 'listen' ? C.s1Idle : stCol);
+  s1Box.setAttribute('stroke-width', st === 'listen' ? 1.6 : 2.2);
+  const k = Math.floor(tt / FRAME);
+  s1Cells.forEach((c, i) => c.setAttribute('fill', i === k % 16 ? stCol : '#eef1f5'));
+  s1Dot.setAttribute('fill', stCol);
+  s1StateTx.textContent = st === 'speak' ? 'speaking' : st === 'bc' ? 'backchannel' : 'listening';
+  s1StateTx.style.fill = st === 'listen' ? C.ink3 : stCol;
+  s1Frame.textContent = 'frame ' + k;
+
+  // harness box
+  let last = null;
+  for (const e of EVENTS) if (t >= e.t) last = e;
+  for (const n of CHIP_NAMES) {
+    const c = chips[n], e = EVENTS.find(v => v.name === n);
+    const col = e ? (e.dir === 'down' ? C.s1 : C.s2) : null;
+    if (e && t >= e.t && t - e.t < 1.2 && tt < T) {
+      c.r.setAttribute('fill', col); c.r.setAttribute('stroke', col); c.t.setAttribute('fill', '#fff');
+    } else if (e && t >= e.t) {
+      c.r.setAttribute('fill', '#fff'); c.r.setAttribute('stroke', col); c.t.setAttribute('fill', col);
+    } else {
+      c.r.setAttribute('fill', '#fff'); c.r.setAttribute('stroke', '#e1e3e8'); c.t.setAttribute('fill', '#b3b8bf');
+    }
+  }
+  if (last) {
+    hPay.textContent = last.pay; hPay.style.fill = C.ink2; hPay.style.fontStyle = '';
+    hMeta.textContent = (last.dir === 'down' ? 'System 1 → System 2' : 'System 2 → System 1') + ' · at ' + fmt(last.t);
+  } else {
+    hPay.textContent = 'waiting for events'; hPay.style.fill = '#b3b8bf'; hPay.style.fontStyle = 'italic';
+    hMeta.textContent = '';
+  }
+
+  // System 2 box
+  const working = t >= TASK.t0 && t < TASK.t1;
+  s2Box.setAttribute('stroke', working ? C.s2 : C.s2Idle);
+  s2Box.setAttribute('stroke-width', working ? 2.2 : 1.6);
+  let cur = null;
+  for (const s of STEPS) if (t >= s.t0 && t < s.t1) cur = s;
+  if (working && !cur) cur = { kind: 'think', box: 'apply update' };
+  let label, fill, tcol, mono = false;
+  if (working) { label = cur.box; mono = cur.kind === 'tool'; fill = mono ? C.s2L : C.s2; tcol = mono ? C.s2 : '#fff'; }
+  else if (t >= TASK.t1) { label = 'done: 3 options → 1'; fill = '#f3f4f6'; tcol = C.ink2; }
+  else { label = 'idle'; fill = '#f3f4f6'; tcol = C.ink3; }
+  s2ChipT.textContent = label;
+  s2ChipT.setAttribute('class', 'chip' + (mono ? ' mono' : ''));
+  s2ChipT.style.fill = tcol; s2ChipT.style.fontWeight = working ? 600 : 400;
+  s2ChipR.setAttribute('fill', fill);
+  s2ChipR.setAttribute('stroke', mono ? C.s2 : 'none');
+  s2ChipR.setAttribute('width', s2ChipT.getComputedTextLength() + 20);
+  s2Timer.textContent = t < TASK.t0 ? 'no task' : t < TASK.t1 ? 'task #1 · ' + fmt(t - TASK.t0) : 'task #1 done · ' + fmt(TASK.t1 - TASK.t0);
+  s2Timer.style.fill = working ? C.s2 : C.ink3;
+
+  // packets on the audio wires: one per 80 ms frame of speech
+  const V = 420, L = BOX.s1[0] - 4 - WIRE.left;
+  const place = (dots, kind, dirRight, y) => {
+    let n = 0;
+    if (tt < T) {
+      const kNow = Math.floor(t / FRAME);
+      for (let j = kNow; j >= 0 && n < dots.length; j--) {
+        const tk = j * FRAME, d = (t - tk) * V;
+        if (d > L) break;
+        const w = who(tk + 0.001);
+        const ok = kind === 'u' ? w === 'u' : (w === 's1' || w === 'bc');
+        if (!ok) continue;
+        const x = dirRight ? WIRE.left + d : BOX.s1[0] - 4 - d;
+        dots[n].setAttribute('cx', x); dots[n].setAttribute('opacity', 1);
+        dots[n].setAttribute('fill', kind === 'u' ? C.user : (w === 'bc' ? C.s1b : C.s1));
+        n++;
+      }
+    }
+    for (; n < dots.length; n++) dots[n].setAttribute('opacity', 0);
+  };
+  place(userDots, 'u', true, WIRE.top);
+  place(s1Dots, 's1', false, WIRE.bot);
+
+  // event packets across the harness
+  EVENTS.forEach((e, i) => {
+    const d = evDots[i], down = e.dir === 'down', y = (down ? WIRE.top : WIRE.bot) - 4.5;
+    const u = t - e.t;
+    let x = null;
+    const segA = down ? [BOX.s1[1], BOX.h[0]] : [BOX.s2[0], BOX.h[1]];
+    const segB = down ? [BOX.h[1], BOX.s2[0]] : [BOX.h[0], BOX.s1[1]];
+    if (u >= 0 && u < 0.16) x = segA[0] + (segA[1] - segA[0]) * (u / 0.16);
+    else if (u >= 0.3 && u < 0.46) x = segB[0] + (segB[1] - segB[0]) * ((u - 0.3) / 0.16);
+    if (x === null || tt >= T) { d.setAttribute('opacity', 0); return; }
+    d.setAttribute('x', x - 8); d.setAttribute('y', y); d.setAttribute('opacity', 1);
+  });
+
+  scrubDot.setAttribute('cx', 28 + 1176 * clamp(tt / LOOP, 0, 1));
+}
+
+// ---------------- layout check ----------------
+window.__check = () => {
+  render(T + 0.5);
+  const out = [];
+  const texts = [...svg.querySelectorAll('text')].filter(e => {
+    let n = e; while (n && n !== svg) { if (n.getAttribute && n.getAttribute('opacity') === '0') return false; if (n.style && n.style.display === 'none') return false; n = n.parentNode; }
+    return e.textContent.trim().length > 0;
+  });
+  const bb = texts.map(e => ({ e, b: e.getBBox(), s: e.textContent.slice(0, 36) }));
+  for (const a of bb) if (a.b.x < 20 || a.b.x + a.b.width > 1212 || a.b.y < 0 || a.b.y + a.b.height > 610) out.push('OUT ' + a.s);
+  for (let i = 0; i < bb.length; i++) for (let j = i + 1; j < bb.length; j++) {
+    const A = bb[i], B = bb[j];
+    if (A.e.contains(B.e) || B.e.contains(A.e)) continue;
+    if (A.e.textContent === B.e.textContent) continue;   // ghost under its revealed copy
+    if (A.e.closest('g[opacity="0.28"]') || B.e.closest('g[opacity="0.28"]')) continue;
+    const ov = Math.min(A.b.x + A.b.width, B.b.x + B.b.width) - Math.max(A.b.x, B.b.x);
+    const oh = Math.min(A.b.y + A.b.height, B.b.y + B.b.height) - Math.max(A.b.y, B.b.y);
+    if (ov > 0.5 && oh > 0.5) out.push(`OVERLAP "${A.s}" × "${B.s}"`);
+  }
+  for (const s of stepEls) {
+    const need = s.gt.getComputedTextLength() + 10;
+    if (need > s.w) out.push(`TIGHT step "${s.s.label}" ${need.toFixed(0)}>${s.w.toFixed(0)}`);
+  }
+  // widest System 2 chip and harness payload must fit their boxes
+  for (const s of STEPS) {
+    s2ChipT.textContent = s.box; s2ChipT.setAttribute('class', 'chip' + (s.kind === 'tool' ? ' mono' : ''));
+    const w = s2ChipT.getComputedTextLength() + 20;
+    if (BOX.s2[0] + 20 + w > BOX.s2[1] - 12) out.push(`S2 chip too wide: ${s.box}`);
+  }
+  for (const e of EVENTS) {
+    hPay.textContent = e.pay;
+    if (BOX.h[0] + 20 + hPay.getComputedTextLength() > BOX.h[1] - 12) out.push(`payload too wide: ${e.name}`);
+  }
+  const lastChip = chips.result;
+  if (+lastChip.r.getAttribute('x') + +lastChip.r.getAttribute('width') > BOX.h[1] - 12) out.push('harness chips overflow');
+  render(T + 0.5);
+  return out;
+};
+window.__render = render;
+
+// ---------------- play ----------------
+const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+ready.then(() => {
+  layout();
+  if (q.has('t')) { render(parseFloat(q.get('t'))); return; }
+  if (q.has('capture')) { render(0); return; }
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paused = !!reduce, cur = reduce ? T + 1 : 0, lastNow = null;
+  const setPaused = p => { paused = p; ppPause.style.display = p ? 'none' : ''; ppPlay.style.display = p ? '' : 'none'; };
+  setPaused(paused);
+  pp.addEventListener('click', ev => { ev.stopPropagation(); setPaused(!paused); });
+  const seek = ev => {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    cur = clamp((p.x - 28) / 1176, 0, 0.999) * LOOP; render(cur);
+  };
+  let dragging = false;
+  scrubHit.addEventListener('pointerdown', ev => { dragging = true; scrubHit.setPointerCapture(ev.pointerId); seek(ev); });
+  scrubHit.addEventListener('pointermove', ev => { if (dragging) seek(ev); });
+  scrubHit.addEventListener('pointerup', () => { dragging = false; });
+  // only animate while visible
+  let visible = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(svg);
+  function frame(now) {
+    if (lastNow !== null && !paused && !dragging && visible) cur = (cur + (now - lastNow) / 1000) % LOOP;
+    lastNow = now;
+    render(cur);
+    requestAnimationFrame(frame);
+  }
+  render(cur);
+  requestAnimationFrame(frame);
+});
+})();
+</script>
+</body></html>

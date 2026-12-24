@@ -1,0 +1,65 @@
+---
+/**
+ * Blog post card for the homepage and the blog list.
+ * With a cover image (frontmatter `cover`, else `ogImage`): the image fills the card and
+ * the date and title sit on it, X-style. Without one: a plain text card.
+ */
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  /** Id of the Chinese version of this post, when there is one. */
+  zhId?: string | null;
+}
+const { post: p, zhId } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const href = `${base}/blog/${p.id}/`;
+const date = p.data.pubDate.toISOString().slice(0, 10);
+const cover = p.data.cover ?? p.data.ogImage;
+
+const langs: { label: string; href: string }[] =
+  p.data.lang === "en"
+    ? [{ label: "EN", href }, ...(zhId ? [{ label: "中文", href: `${base}/blog/${zhId}/` }] : [])]
+    : [{ label: "中文", href }];
+---
+
+{
+  cover ? (
+    <article class="post-card has-cover">
+      <img src={`${base}/${cover}`} alt="" loading="lazy" />
+      <a class="card-link" href={href} aria-label={p.data.title} />
+      <div class="cover-text">
+        <div class="meta">
+          <span class="d">
+            {date}
+            {p.data.draft && <span class="draft">DRAFT</span>}
+          </span>
+          {langs.length > 1 && (
+            <span class="langs">
+              {langs.map((l) => (
+                <a href={l.href}>{l.label}</a>
+              ))}
+            </span>
+          )}
+        </div>
+        <h3>{p.data.title}</h3>
+      </div>
+    </article>
+  ) : (
+    <article class="post-card">
+      <div class="d">
+        {date}
+        {p.data.draft && <span class="draft">DRAFT</span>}
+      </div>
+      <h3>
+        <a href={href}>{p.data.title}</a>
+      </h3>
+      <p>{p.data.description}</p>
+      <div class="langs">
+        {langs.map((l) => (
+          <a href={l.href}>{l.label}</a>
+        ))}
+      </div>
+    </article>
+  )
+}

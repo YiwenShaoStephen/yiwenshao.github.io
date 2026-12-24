@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Full-Duplex 是下一个 ReAct：2027 年的六个方向 — Yiwen Shao</title><meta name="description" content="全双工正在成为多模态交互的新范式。它从哪里来，以及 2027 年的六个方向，从 benchmark 到机器人。"><link rel="canonical" href="https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027-zh/"><meta property="og:title" content="Full-Duplex 是下一个 ReAct：2027 年的六个方向 — Yiwen Shao"><meta property="og:description" content="全双工正在成为多模态交互的新范式。它从哪里来，以及 2027 年的六个方向，从 benchmark 到机器人。"><meta property="og:type" content="article"><meta property="og:url" content="https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027-zh/"><meta property="og:image" content="https://yiwenshaostephen.github.io/yiwenshao.github.io/images/og-full-duplex-2027.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Yiwen Shao"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://yiwenshaostephen.github.io/yiwenshao.github.io/images/og-full-duplex-2027.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,900&display=swap"><script>
+      (function () {
+        try {
+          // Default to light; only go dark if the visitor picked it before.
+          var dark = localStorage.getItem("theme") === "dark";
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,900&display=swap"><link rel="stylesheet" href="/yiwenshao.github.io/_astro/_slug_.C4m3zgoy.css">
+<link rel="stylesheet" href="/yiwenshao.github.io/_astro/_slug_.Dr56aW5T.css"><style>.frame-fig[data-astro-cid-mqfkembo]{width:100%;margin:2rem 0 2.4rem}@media(min-width:760px){.frame-fig[data-astro-cid-mqfkembo]{width:min(960px,50vw + 19.6rem)}.frame-fig[data-astro-cid-mqfkembo] .caption[data-astro-cid-mqfkembo]{max-width:42.2rem}}.frame-fig[data-astro-cid-mqfkembo] iframe[data-astro-cid-mqfkembo],.frame-fig[data-astro-cid-mqfkembo] img[data-astro-cid-mqfkembo]{display:block;width:100%;border:0}.frame-fig[data-astro-cid-mqfkembo] img[data-astro-cid-mqfkembo]{height:auto;border:1px solid var(--rule);border-radius:12px}.frame-fig[data-astro-cid-mqfkembo] .caption[data-astro-cid-mqfkembo]{margin:.8rem 0 0;font-family:var(--p-mono);font-size:11px;line-height:1.6;color:var(--fg-3);letter-spacing:.04em}.frame-fig[data-astro-cid-mqfkembo] .full[data-astro-cid-mqfkembo]{margin-left:.6em;white-space:nowrap;color:var(--accent);text-decoration:none}.frame-fig[data-astro-cid-mqfkembo] .full[data-astro-cid-mqfkembo]:hover{text-decoration:underline}
+</style><style>.x-fig[data-astro-cid-rnzhxjtj]{margin:2rem 0 2.4rem}.x-fig[data-astro-cid-rnzhxjtj] .twitter-tweet{margin:0!important}.x-fig[data-astro-cid-rnzhxjtj] blockquote[data-astro-cid-rnzhxjtj]{max-width:550px;margin:0;padding:.9rem 1.1rem;border:1px solid var(--rule);border-radius:12px;font-size:.95rem}.x-fig[data-astro-cid-rnzhxjtj] blockquote[data-astro-cid-rnzhxjtj] p[data-astro-cid-rnzhxjtj]{margin:0 0 .4rem}.x-fig[data-astro-cid-rnzhxjtj] .caption[data-astro-cid-rnzhxjtj]{max-width:42.2rem;margin:.8rem 0 0;font-family:var(--p-mono);font-size:11px;line-height:1.6;color:var(--fg-3);letter-spacing:.04em}
+</style></head> <body>   <header class="site-header"> <div class="inner"> <a href="/yiwenshao.github.io/" class="brand plain-link">Yiwen Shao</a> <nav> <a href="/yiwenshao.github.io/">Homepage</a> <a href="/yiwenshao.github.io/publications/">Publications</a> <a href="/yiwenshao.github.io/blog/" aria-current="page">Blog</a> </nav> <span class="spacer"></span> <button type="button" data-theme-toggle class="toggle" aria-label="Toggle dark mode"> <span class="block dark:hidden"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" class><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg></span> <span class="hidden dark:block"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" class><circle cx="12" cy="12" r="3.5"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"></path></svg></span> </button> </div> </header> <div class="post-scope" data-lang="zh"> <nav class="post-toc" aria-label="Contents"> <div class="toc-title">CONTENTS</div> <div class="list"> <a href="#全双工的兴起">全双工的兴起</a><a href="#1-全双工-benchmark交互远不止-turn-taking">1. 全双工 benchmark：交互远不止 turn-taking</a><a href="#2-全双工--x垂类可以打开新市场">2. 全双工 + X：垂类可以打开新市场</a><a href="#3-全双工--可控性编排应该是双向的">3. 全双工 + 可控性：编排应该是双向的</a><a href="#4-全双工--视觉视频进视频出">4. 全双工 + 视觉：视频进，视频出</a><a href="#5-全双工--computer-use难点在-harness">5. 全双工 + computer use：难点在 harness</a><a href="#6-全双工--机器人最难也最关键">6. 全双工 + 机器人：最难，也最关键</a><a href="#结语">结语</a><a href="#引用">引用</a><a href="#参考文献">参考文献</a> </div> </nav> <header class="post-hero"> <div class="post-col"> <div class="post-topbar"> <span class="spacer"></span> <a href="/yiwenshao.github.io/blog/full-duplex-2027/">English →</a> </div> <h1 class="post-title"><span class="hl">Full-Duplex</span> 是下一个 ReAct：2027 年的六个方向</h1> <p class="post-byline">Yiwen Shao · 创始科学家 @ <a href="https://www.nuancelabs.ai">Nuance Labs</a>, <a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona">Nuplex</a><span class="sub">前腾讯混元 & AI Lab，JHU PhD</span></p> <div class="post-date">2026-12-24</div> </div> </header> <main class="post-body"> <article class="post-col"> <nav class="post-toc-inline" aria-label="Contents"> <div class="toc-title">CONTENTS</div> <ol> <li> <a href="#全双工的兴起">全双工的兴起</a> </li><li> <a href="#1-全双工-benchmark交互远不止-turn-taking">1. 全双工 benchmark：交互远不止 turn-taking</a> </li><li> <a href="#2-全双工--x垂类可以打开新市场">2. 全双工 + X：垂类可以打开新市场</a> </li><li> <a href="#3-全双工--可控性编排应该是双向的">3. 全双工 + 可控性：编排应该是双向的</a> </li><li> <a href="#4-全双工--视觉视频进视频出">4. 全双工 + 视觉：视频进，视频出</a> </li><li> <a href="#5-全双工--computer-use难点在-harness">5. 全双工 + computer use：难点在 harness</a> </li><li> <a href="#6-全双工--机器人最难也最关键">6. 全双工 + 机器人：最难，也最关键</a> </li><li> <a href="#结语">结语</a> </li><li> <a href="#引用">引用</a> </li><li> <a href="#参考文献">参考文献</a> </li> </ol> </nav>  <h2 id="全双工的兴起">全双工的兴起</h2>
+<p><a href="https://openai.com/index/meet-skydive">Skydive</a> 自 OpenAI 12 月 14 日发布以来一直在刷屏。它的独特之处在于全双工：可以边听边输出，再配合异步 harness，解锁了极致的人机交互速度。Skydive 并不是孤例。同一周，Google 发布了 <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/">Gemini Live Duplex 1</a>，Thinking Machines 开放了 <a href="https://thinkingmachines.ai/news/inkling-interaction/">Inkling Interaction</a>，OpenAI 推出了 <a href="https://openai.com/index/introducing-gpt-live-1-2/">GPT-Live-1.2</a>。一个月前，我们 <a href="https://www.nuancelabs.ai/">Nuance Labs</a> 也发布了 <a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona">Nuplex</a>，就是爆火的 <a href="https://app.nuancelabs.ai/">Emma/Nora</a> 背后的系统。</p>
+<p>领先的系统正在收敛到同一种设计：System 1 负责快速响应，System 2 负责慢速推理（图 1）。<a href="https://thinkingmachines.ai/blog/interaction-models/">Thinking Machines 的 interaction models</a> 把一个快速的交互模型和一个异步的后台模型配在一起，<a href="https://openai.com/index/introducing-gpt-live">GPT-Live</a> 则在继续对话的同时，把更难的任务交给 GPT-5.5。</p>
+<figure class="frame-fig" data-astro-cid-mqfkembo> <iframe src="/yiwenshao.github.io/blog/full-duplex-2027/fig1.html" title="图 1：System 1 负责说，System 2 负责想" loading="lazy" style="aspect-ratio: 1232 / 614" data-astro-cid-mqfkembo></iframe> <figcaption class="caption" data-astro-cid-mqfkembo> <span data-astro-cid-mqfkembo>图 1 — System 1 负责说，System 2 负责想。全双工模型以 80 ms 的帧时钟维持对话，推理 agent 在后台工作，两者通过异步 harness 交换类型化的事件。时长仅为示意。</span> <a class="full" href="/yiwenshao.github.io/blog/full-duplex-2027/fig1.html" target="_blank" rel="noopener" data-astro-cid-mqfkembo>
+Open full size ↗
+</a> </figcaption> </figure> 
+<p>语音对话走到今天经历了三步。最早是级联：ASR → LLM → TTS，由 VAD 决定轮次。然后是端到端的 speech-to-speech，代表是 <a href="https://qwenlm.github.io/blog/qwen2.5-omni/">Qwen-Omni</a> 这类 Thinker-Talker 架构，轮次依旧交给外接的 semantic VAD 或 turn detector，这类模型常被称为 <em>realtime</em> 模型。这两条路线一直是应用的主流，核心原因是对话模型最关键的是底层 LLM 的智力。原生全双工（常被称为 <em>live</em>）最早是 2024 年由 <a href="https://arxiv.org/abs/2410.00037">Moshi</a> 破圈的。它把听和说两条 channel 融合成一个输入，无需外接模型控制轮次，但可控性太差、智力损失太大，所以很少进入产品。</p>
+<p>转机出现在文本 LLM 的推理和 agentic 能力越来越强。一个中台文本 LLM 就能调用工具、处理任务，根本没有必要用一个 single model 覆盖全部模态。多模态剩下的是感知和交互：感知正逐渐被基模吞并，交互则需要一个专门的交互模型。全双工就是最好的交互模型。从 2024 年到 2026 年，对外可用的原生全双工模型或 API 从 2 个增长到 8 个，再到 34 个（图 2）。</p>
+<figure class="frame-fig" data-astro-cid-mqfkembo> <a href="/yiwenshao.github.io/blog/full-duplex-2027/fig2.png" target="_blank" rel="noopener" title="Open full size" data-astro-cid-mqfkembo> <img src="/yiwenshao.github.io/blog/full-duplex-2027/fig2.png" alt="图 2：2024–2026 年发布的所有实时语音模型，按季度排列。对外可用的原生全双工模型或 API 从 2024 年的 2 个增长到 2025 年的 8 个、2026 年的 34 个。" loading="lazy" data-astro-cid-mqfkembo> </a> <figcaption class="caption" data-astro-cid-mqfkembo> <span data-astro-cid-mqfkembo>图 2 — 2024–2026 年发布的所有实时语音模型，按季度排列。原生全双工模型在横轴上方，灰色名字表示未对外开放。点击查看大图。</span>  </figcaption> </figure> 
+<p>我从 2024 年开始做这个问题，先是在腾讯做混元 Speech，现在在 Nuance Labs 做 Nuplex。我相信全双工会成为多模态交互中 <a href="https://arxiv.org/abs/2210.03629">ReAct</a> 式的新范式。基于我自己的观察和预测，下面是我认为 2027 年全双工的几大方向，从易到难，scope 从小到大：给初学者一些切入点，也给已经在这个领域的同行一些可以讨论的开放问题。</p>
+<h2 id="1-全双工-benchmark交互远不止-turn-taking">1. 全双工 benchmark：交互远不止 turn-taking</h2>
+<p>全双工目前还没有统一的标杆：各家报告的 benchmark 组合都不一样，往往还包括自家做的。最接近标准的是 <a href="https://artificialanalysis.ai/speech-to-speech">Artificial Analysis</a> 的 speech-to-speech 榜单，它用 <a href="https://github.com/DanielLin94144/Full-Duplex-Bench">Full-Duplex-Bench</a> v1 和 v1.5 的一个子集给对话动态打分：pause handling、turn-taking、interruption handling 和 backchannel。这个榜单已经 saturate 了（图 3）：33 个模型里有 22 个得分在 91% 以上，前三名相差不到 0.5 分，turn-based 模型和原生全双工模型的得分也在同一区间。</p>
+<figure class="frame-fig" data-astro-cid-mqfkembo> <a href="/yiwenshao.github.io/blog/full-duplex-2027/fig-aa-fdb.png" target="_blank" rel="noopener" title="Open full size" data-astro-cid-mqfkembo> <img src="/yiwenshao.github.io/blog/full-duplex-2027/fig-aa-fdb.png" alt="图 3：Artificial Analysis speech-to-speech 榜单上的对话动态得分，是 Full-Duplex-Bench v1 和 v1.5 的一个子集。33 个模型中有 22 个得分在 91% 以上。" loading="lazy" data-astro-cid-mqfkembo> </a> <figcaption class="caption" data-astro-cid-mqfkembo> <span data-astro-cid-mqfkembo>图 3 — Artificial Analysis speech-to-speech 榜单上的对话动态得分（Full-Duplex-Bench v1 和 v1.5 的子集）。截图于 2026 年 12 月 24 日，33 个模型中最低的两个没有截入。点击查看大图。</span>  </figcaption> </figure> 
+<p>新的 benchmark 需要拓展交互类别和场景，更丰富，也更难。真实的人机交互远远多于 turn-taking、backchannel、pause handling 和 interruption：它还包括多轮任务、工具调用、多个说话人、视觉线索，以及模型的行为会改变它接下来感知到什么的闭环。Full-Duplex-Bench 自己也在往前走，<a href="https://arxiv.org/abs/2510.07838">v2</a> 加入了多轮任务，<a href="https://arxiv.org/abs/2604.04847">v3</a> 加入了工具调用，但还没有哪个新 benchmark 成为统一标杆。做 benchmark 不需要预训练预算，所以这是最容易入门的方向。我预计 2027 年会有一个覆盖这些类别的 benchmark 取代 Artificial Analysis 的那个子集，成为统一标杆。</p>
+<h2 id="2-全双工--x垂类可以打开新市场">2. 全双工 + X：垂类可以打开新市场</h2>
+<p>X 是一个垂类：比如 + music 用来唱歌，+ multiparty / multi-speaker 用于多人或多 agent 协作的会议。Omni、speech 和 audio LLM 的发展历程在这里很有参考价值。这些 niche 方向虽说最终可能被基模吞掉，但垂类研究可能会打开新的应用市场，或者至少给基模提供后训练数据。</p>
+<p>有些 X 已经起步。同声传译天然就是全双工，比如字节的 <a href="https://arxiv.org/abs/2507.17527">Seed LiveInterpret 2.0</a>。音乐方面，Google 的 <a href="https://huggingface.co/google/magenta-realtime-3">Magenta RealTime 3</a> 实时接收用户的音频，同步输出伴奏；和用户一起唱，既合拍又在调上，目前仍是开放问题。多人对话方面，现有工作大多在研究多人场景里助手什么时候该说、该沉默、该停下。初创公司 Telos 展示了 <a href="https://teloslab.com/research/introducing-telos-live-1">Telos-Live-1</a> 主持团队会议：把问题抛给合适的人，讨论进行的同时去查资料。但多个全双工 agent 同在一个会议里的工作，我还很少看到。之前 Moshi 是唯一被广泛使用的开源全双工基模，所以这类方向的工作很少。最近发布的各种开源全双工基模，比如 higurashi 的 <a href="https://huggingface.co/higurashi-ai/Haru-4B">Haru-4B</a>，让这些方向有了更多探索的空间。我预计 2027 年会出现一大批基于这些开源基模的垂类全双工模型。</p>
+<h2 id="3-全双工--可控性编排应该是双向的">3. 全双工 + 可控性：编排应该是双向的</h2>
+<p>全双工模型的可控性有一些零星的工作，大多是在会话开始时设定 prompt。NVIDIA 的 <a href="https://arxiv.org/abs/2602.06053">PersonaPlex</a> 用文本 prompt 和一段语音样本控制角色和音色，<a href="https://arxiv.org/abs/2601.11329">F-Actor</a> 控制 backchannel、打断以及谁先开口，Scale AI 的 <a href="https://arxiv.org/abs/2609.12623">SteerDuplex</a> 用 RL 让模型遵循关于语气、人设和风格的指令。</p>
+<p>现在的全双工编排还是单向的：System 1 给 System 2 发送 delegation 指令。好的编排应该是双向的，后台模型也能改变全双工前台的行为（图 4）。我预计 2027 年双向编排会成为领先系统的默认做法。</p>
+<figure class="frame-fig" data-astro-cid-mqfkembo> <a href="/yiwenshao.github.io/blog/full-duplex-2027/fig-steer.svg" target="_blank" rel="noopener" title="Open full size" data-astro-cid-mqfkembo> <img src="/yiwenshao.github.io/blog/full-duplex-2027/fig-steer.svg" alt="图 4：现在 System 1 把任务委派给 System 2，System 2 只返回结果。在双向编排中，System 2 也能 steer System 1。" loading="lazy" data-astro-cid-mqfkembo> </a> <figcaption class="caption" data-astro-cid-mqfkembo> <span data-astro-cid-mqfkembo>图 4 — 单向与双向编排。实线箭头传递控制，虚线箭头传递结果。点击查看大图。</span>  </figcaption> </figure> 
+<h2 id="4-全双工--视觉视频进视频出">4. 全双工 + 视觉：视频进，视频出</h2>
+<p>全双工 + 视觉分为两个赛道。</p>
+<p><strong>AV2A.</strong> 音频和视频输入，语音输出。这个赛道更偏基模，很多 big name 都在做：Google、Thinking Machines 和 OpenAI 12 月的发布都支持视频输入。视觉改变了全双工模型需要做的决策。只有音频时，开口的信号主要是用户的声音；有了视频，信号可能是用户做了什么、给你看了什么，模型要在没人叫它的时候主动开口，同时不能误报。视频 token 还得以交互所需的帧率流式输入。即便如此，AV2A 也在高校实验室力所能及的范围内：2026 年有好几篇论文都基于开源的 <a href="https://huggingface.co/openbmb/MiniCPM-o-4_5">MiniCPM-o 4.5</a>。我预计 2027 年视频输入会成为新发布的全双工模型的标配。</p>
+<p><strong>AV2AV.</strong> 音频和视频输入，语音和视频输出。这个赛道以人为中心：模型还要生成人脸或身体。它能给人机交互带来质变。在纯语音交互里，全双工和半双工的体验区别不大。但面对面时，看到对方是一张僵住的脸，和看到一张有各种视觉互动和回应的脸，体验完全不一样，比如 <a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona">Nuplex</a>（图 5）。很多场景会因此解锁，比如语言陪练。开放问题是用因果生成器在打断中保持语音、表情和身体的同步，而且这仍然需要一支能训练视频生成的团队。</p>
+<figure class="x-fig" data-astro-cid-rnzhxjtj> <blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-astro-cid-rnzhxjtj> <p lang="en" data-astro-cid-rnzhxjtj>I Showed an AI Her Own Face in a Mirror</p>
+&mdash; teddywang86 (@teddywang86) <a href="https://x.com/teddywang86/status/2123018739272785987" data-astro-cid-rnzhxjtj>November 18, 2026</a> </blockquote> <figcaption class="caption" data-astro-cid-rnzhxjtj>图 5 — 用户让 Nuplex persona Emma 在镜子里看到自己的脸。@teddywang86 于 2026 年 11 月 18 日发布在 X 上，截至 12 月 24 日播放量 2400 万。</figcaption> </figure> <script>
+  (() => {
+    if (document.documentElement.classList.contains("dark")) {
+      document.querySelectorAll("blockquote.twitter-tweet").forEach((b) => (b.dataset.theme = "dark"));
+    }
+    if (document.getElementById("x-widgets")) return;
+    const s = document.createElement("script");
+    s.id = "x-widgets";
+    s.async = true;
+    s.src = "https://platform.twitter.com/widgets.js";
+    s.charset = "utf-8";
+    document.head.appendChild(s);
+  })();
+</script> 
+<h2 id="5-全双工--computer-use难点在-harness">5. 全双工 + computer use：难点在 harness</h2>
+<p>Skydive 是参照：它一边听一边在桌面上操作，用户可以在任务中途改变方向，用户的输入会覆盖 agent 的动作。OpenAI 没有公开它是怎么做的，但语音 agent 已经在用同样的方式把任务交给后台模型（图 1）。开源工作正在追赶：<a href="https://arxiv.org/abs/2612.36607">Skydive-Neo</a> 在预训练 VLM 上加入了屏幕感知和 GUI 操作，不过评测规模还很小。</p>
+<p>难点更多在 harness，而不在模型。System 1 怎么汇报进度又不跟用户抢话？用户纠正时，已经在执行的动作是取消、修补还是做完？OSWorld 衡量的是任务有没有完成，而不是交互，那这些该怎么评测？入门成本很低：一个开源全双工模型做 System 1，一个现成的 computer-use agent 做 System 2，要做的是两者之间的协议。我预计 2027 年其他前沿实验室也会推出自己的全双工 computer-use agent，竞争会集中在 harness 上。</p>
+<h2 id="6-全双工--机器人最难也最关键">6. 全双工 + 机器人：最难，也最关键</h2>
+<p>机器人领域已经把 System 1 和 System 2 分开了：Figure 的 <a href="https://www.figure.ai/news/helix">Helix</a> 在 200 Hz 的视觉运动策略之上跑一个 7–9 Hz 的 VLM。缺的是上层的全双工对话。大多数机器人 agent 仍是半双工，新指令要等当前动作结束。</p>
+<p>Skydive 发布当天，Tutor Intelligence 用一个临时搭的接口把它接到了自家机器人上，它听一句语音指令就零样本完成了一个简单任务（图 6）。不过，更好的设计是一个直接控制机器人的系统，而不是通过 computer-use 动作去控制。</p>
+<figure class="x-fig" data-astro-cid-rnzhxjtj> <blockquote class="twitter-tweet" data-dnt="true" data-conversation="none" data-astro-cid-rnzhxjtj> <p lang="en" data-astro-cid-rnzhxjtj>Skydive is a robot foundation model! If you can take in video and generate computer use actions at 5hz, you can probably control a robot.</p>
+&mdash; Josh Gruenstein (@joshgruenstein) <a href="https://x.com/joshgruenstein/status/2132690652102037679" data-astro-cid-rnzhxjtj>December 14, 2026</a> </blockquote> <figcaption class="caption" data-astro-cid-rnzhxjtj>图 6 — Skydive 通过临时搭建的接口，听语音指令零样本控制机器人。Josh Gruenstein（Tutor Intelligence）于 2026 年 12 月 14 日发布在 X 上，未剪辑，1 倍速。</figcaption> </figure> <script>
+  (() => {
+    if (document.documentElement.classList.contains("dark")) {
+      document.querySelectorAll("blockquote.twitter-tweet").forEach((b) => (b.dataset.theme = "dark"));
+    }
+    if (document.getElementById("x-widgets")) return;
+    const s = document.createElement("script");
+    s.id = "x-widgets";
+    s.async = true;
+    s.src = "https://platform.twitter.com/widgets.js";
+    s.charset = "utf-8";
+    document.head.appendChild(s);
+  })();
+</script> 
+<p>全双工版本的工作从 2025 年底开始升温，最早是 <a href="https://arxiv.org/abs/2510.21817">VITA-E</a>，它能同时看、听、说和动作，并且随时可以被打断。更新的论文会在动作中途修改机器人的目标，在人形机器人上同时生成语音和全身动作，并为闭环人机交互建立 benchmark。这是最难的方向：三个时钟（语音、推理和运动控制）而不是两个，动作无法撤销，数据必须来自真实世界。这也是我认为全双工最关键的地方，因为一个无法被打断的机器人就是一个安全问题。</p>
+<h2 id="结语">结语</h2>
+<p>ReAct 成了几乎所有 agent 都在跑的循环，此后大部分工作都花在它周围：工具、harness 和评测。全双工正在走到同样的节点。领先的系统已经收敛到同一种设计，开源基模也已经有了，工作正在转向上面这六个方向：怎么衡量交互，打开哪些垂类，两套系统怎么互相 steer，以及怎么把它带到视频、电脑和机器人上。如果你正在做其中任何一个方向，欢迎交流。</p>
+<h2 id="引用">引用</h2>
+<p>引用格式：</p>
+<p>Shao, Yiwen. (Dec 2026). Full-Duplex Is the Next ReAct: Six Directions for 2027. <a href="https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027/">https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027/</a></p>
+<p>或</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8;overflow-x:auto" tabindex="0" data-language="bibtex"><code><span class="line"><span style="color:#F97583">@misc</span><span style="color:#E1E4E8">{</span><span style="color:#B392F0">shao2026fullduplex</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  author</span><span style="color:#E1E4E8">       = </span><span style="color:#9ECBFF">{</span><span style="color:#E1E4E8">Shao, Yiwen</span><span style="color:#9ECBFF">}</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  title</span><span style="color:#E1E4E8">        = </span><span style="color:#9ECBFF">{</span><span style="color:#E1E4E8">Full-Duplex Is the Next {ReAct}: Six Directions for 2027</span><span style="color:#9ECBFF">}</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  year</span><span style="color:#E1E4E8">         = </span><span style="color:#9ECBFF">{</span><span style="color:#E1E4E8">2026</span><span style="color:#9ECBFF">}</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  month</span><span style="color:#E1E4E8">        = </span><span style="color:#79B8FF">dec</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  howpublished</span><span style="color:#E1E4E8"> = </span><span style="color:#9ECBFF">{</span><span style="color:#E1E4E8">\url{https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027/}</span><span style="color:#9ECBFF">}</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h2 id="参考文献">参考文献</h2>
+<div class="post-refs"><ol>
+<li>OpenAI. “<a href="https://openai.com/index/meet-skydive">Meet Skydive</a>.” Dec 2026.</li>
+<li>Google. “<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/">Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1</a>.” Dec 2026.</li>
+<li>Thinking Machines Lab. “<a href="https://thinkingmachines.ai/news/inkling-interaction/">Introducing Inkling Interaction</a>.” Dec 2026.</li>
+<li>OpenAI. “<a href="https://openai.com/index/introducing-gpt-live-1-2/">Introducing GPT-Live-1.2 with full-duplex video</a>.” Dec 2026.</li>
+<li>Nuance Labs. “<a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona">Meet Emma, the First Nuplex Persona</a>.” Nov 2026.</li>
+<li>Thinking Machines Lab. “<a href="https://thinkingmachines.ai/blog/interaction-models/">Interaction Models: A Scalable Approach to Human-AI Collaboration</a>.” May 2026.</li>
+<li>OpenAI. “<a href="https://openai.com/index/introducing-gpt-live">Introducing GPT-Live</a>.” Jul 2026.</li>
+<li>Xu et al. “<a href="https://arxiv.org/abs/2503.20215">Qwen2.5-Omni Technical Report</a>.” arXiv:2503.20215 (2025).</li>
+<li>Défossez et al. “<a href="https://arxiv.org/abs/2410.00037">Moshi: a speech-text foundation model for real-time dialogue</a>.” arXiv:2410.00037 (2024).</li>
+<li>Yao et al. “<a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a>.” ICLR 2023.</li>
+<li>Artificial Analysis. “<a href="https://artificialanalysis.ai/speech-to-speech">Speech to Speech AI Model &amp; Provider Leaderboard</a>.” Accessed Dec 2026.</li>
+<li>Lin et al. “<a href="https://arxiv.org/abs/2503.04721">Full-Duplex-Bench: A Benchmark to Evaluate Full-duplex Spoken Dialogue Models on Turn-taking Capabilities</a>.” arXiv:2503.04721 (2025).</li>
+<li>Lin et al. “<a href="https://arxiv.org/abs/2507.23159">Full-Duplex-Bench v1.5: Evaluating Overlap Handling for Full-Duplex Speech Models</a>.” arXiv:2507.23159 (2025).</li>
+<li>Lin et al. “<a href="https://arxiv.org/abs/2510.07838">Full-Duplex-Bench-v2: A Multi-Turn Evaluation Framework for Duplex Dialogue Systems with an Automated Examiner</a>.” arXiv:2510.07838 (2025).</li>
+<li>Lin et al. “<a href="https://arxiv.org/abs/2604.04847">Full-Duplex-Bench-v3: Benchmarking Tool Use for Full-Duplex Voice Agents Under Real-World Disfluency</a>.” arXiv:2604.04847 (2026).</li>
+<li>Cheng et al. “<a href="https://arxiv.org/abs/2507.17527">Seed LiveInterpret 2.0: End-to-end Simultaneous Speech-to-speech Translation with Your Voice</a>.” arXiv:2507.17527 (2025).</li>
+<li>Google DeepMind. “<a href="https://huggingface.co/google/magenta-realtime-3">Magenta RealTime 3</a>.” Hugging Face model card, Dec 2026.</li>
+<li>Telos. “<a href="https://teloslab.com/research/introducing-telos-live-1">Introducing Telos-Live-1</a>.” Nov 2026.</li>
+<li>higurashi-ai. “<a href="https://huggingface.co/higurashi-ai/Haru-4B">Haru-4B</a>.” Hugging Face model card, Nov 2026.</li>
+<li>Roy et al. “<a href="https://arxiv.org/abs/2602.06053">PersonaPlex: Voice and Role Control for Full Duplex Conversational Speech Models</a>.” arXiv:2602.06053 (2026).</li>
+<li>Züfle et al. “<a href="https://arxiv.org/abs/2601.11329">F-Actor: Controllable Conversational Behaviour in Full-Duplex Models</a>.” arXiv:2601.11329 (2026).</li>
+<li>Tyagi et al. “<a href="https://arxiv.org/abs/2609.12623">SteerDuplex: Steerable Duplex Speech Dialogue Models</a>.” arXiv:2609.12623 (2026).</li>
+<li>Cui et al. “<a href="https://arxiv.org/abs/2604.27393">MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction</a>.” arXiv:2604.27393 (2026).</li>
+<li>Yu et al. “<a href="https://arxiv.org/abs/2612.36607">Skydive-Neo: An Open-Source Native Full-Duplex Voice Computer-Use Agent</a>.” arXiv:2612.36607 (2026).</li>
+<li>Figure. “<a href="https://www.figure.ai/news/helix">Helix: A Vision-Language-Action Model for Generalist Humanoid Control</a>.” Feb 2025.</li>
+<li>Liu et al. “<a href="https://arxiv.org/abs/2510.21817">VITA-E: Natural Embodied Interaction with Concurrent Seeing, Hearing, Speaking, and Acting</a>.” arXiv:2510.21817 (2025).</li>
+</ol></div>  </article> </main> </div> <script>
+    (function () {
+      var links = Array.prototype.slice.call(
+        document.querySelectorAll(".post-toc a")
+      );
+      if (!links.length) return;
+      var heads = links
+        .map(function (a) {
+          return document.getElementById(a.getAttribute("href").slice(1));
+        })
+        .filter(Boolean);
+      function update() {
+        var y = window.scrollY + window.innerHeight * 0.25;
+        var idx = -1;
+        for (var i = 0; i < heads.length; i++) {
+          if (heads[i].offsetTop <= y) idx = i;
+        }
+        links.forEach(function (a, i) {
+          a.classList.toggle("active", i === idx);
+        });
+      }
+      window.addEventListener("scroll", update, { passive: true });
+      update();
+    })();
+  </script>  <script>
+      document.addEventListener("click", function (e) {
+        var t = e.target.closest("[data-theme-toggle]");
+        if (!t) return;
+        var html = document.documentElement;
+        html.classList.toggle("dark");
+        try {
+          localStorage.setItem(
+            "theme",
+            html.classList.contains("dark") ? "dark" : "light"
+          );
+        } catch (err) {}
+      });
+    </script> </body> </html>

@@ -2,11 +2,15 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Header from "../../components/Header.astro";
+import PostCard from "../../components/PostCard.astro";
 import { site } from "../../data/site";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-const all = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+// Drafts are listed in `astro dev` only (marked DRAFT), never in a build.
+const all = (
+  await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft)
+).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
@@ -29,7 +33,7 @@ const rows = all.filter(
       </p>
     </div>
 
-    <ul>
+    <div>
       {
         rows.map((p) => {
           const zhId =
@@ -38,47 +42,9 @@ const rows = all.filter(
               : p.data.translation && ids.has(p.data.translation)
                 ? p.data.translation
                 : null;
-          const enId = p.data.lang === "en" ? p.id : null;
-          return (
-            <li class="py-5" style="border-bottom: 1px solid var(--rule-2);">
-              <div
-                class="text-[0.78rem] font-medium"
-                style="color: var(--fg-3); font-family: 'IBM Plex Mono', monospace;"
-              >
-                {p.data.pubDate.toISOString().slice(0, 10)}
-              </div>
-              <h2 class="mt-1 text-[1.15rem] font-bold leading-snug">
-                <a class="plain-link" href={`${base}/blog/${p.id}/`}>
-                  {p.data.title}
-                </a>
-              </h2>
-              <p class="mt-1.5 text-[0.92rem]" style="color: var(--fg-2);">
-                {p.data.description}
-              </p>
-              <div class="mt-2 flex gap-2 text-[0.78rem]">
-                {enId && (
-                  <a
-                    href={`${base}/blog/${enId}/`}
-                    class="rounded px-2 py-0.5"
-                    style="border: 1px solid var(--rule); color: var(--fg-2);"
-                  >
-                    EN
-                  </a>
-                )}
-                {zhId && (
-                  <a
-                    href={`${base}/blog/${zhId}/`}
-                    class="rounded px-2 py-0.5"
-                    style="border: 1px solid var(--rule); color: var(--fg-2);"
-                  >
-                    中文
-                  </a>
-                )}
-              </div>
-            </li>
-          );
+          return <PostCard post={p} zhId={zhId} />;
         })
       }
-    </ul>
+    </div>
   </div>
 </Base>

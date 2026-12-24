@@ -1,0 +1,72 @@
+---
+/**
+ * An X (Twitter) post embedded with X's own widget, as a numbered figure.
+ * Without the widget script (blocked, offline), readers still see the post text and a link.
+ * data-dnt asks X not to use the embed for personalization.
+ */
+interface Props {
+  /** Full status URL, e.g. "https://x.com/user/status/123". */
+  url: string;
+  /** The post's text, shown until the widget loads. */
+  text: string;
+  /** Display name and handle (without @). */
+  name: string;
+  handle: string;
+  /** Post date as written in the fallback, e.g. "November 18, 2026". */
+  date: string;
+  caption?: string;
+}
+const { url, text, name, handle, date, caption } = Astro.props;
+---
+
+<figure class="x-fig">
+  <blockquote class="twitter-tweet" data-dnt="true" data-conversation="none">
+    <p lang="en">{text}</p>
+    &mdash; {name} (@{handle}) <a href={url}>{date}</a>
+  </blockquote>
+  {caption && <figcaption class="caption" set:html={caption} />}
+</figure>
+
+<script is:inline>
+  (() => {
+    if (document.documentElement.classList.contains("dark")) {
+      document.querySelectorAll("blockquote.twitter-tweet").forEach((b) => (b.dataset.theme = "dark"));
+    }
+    if (document.getElementById("x-widgets")) return;
+    const s = document.createElement("script");
+    s.id = "x-widgets";
+    s.async = true;
+    s.src = "https://platform.twitter.com/widgets.js";
+    s.charset = "utf-8";
+    document.head.appendChild(s);
+  })();
+</script>
+
+<style>
+  .x-fig {
+    margin: 2rem 0 2.4rem;
+  }
+  .x-fig :global(.twitter-tweet) {
+    margin: 0 !important;
+  }
+  .x-fig blockquote {
+    max-width: 550px;
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    font-size: 0.95rem;
+  }
+  .x-fig blockquote p {
+    margin: 0 0 0.4rem;
+  }
+  .x-fig .caption {
+    max-width: calc(45rem - 2.8rem);
+    margin: 0.8rem 0 0;
+    font-family: var(--p-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--fg-3);
+    letter-spacing: 0.04em;
+  }
+</style>

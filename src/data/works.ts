@@ -57,6 +57,7 @@ export const recentWorks: WorkGroup[] = [
           "Injects First-Order Ambisonics spatial audio into Omni LLMs as its own modality via a lightweight SO-Encoder, with 400K FOA clips and the 16-task SO-Bench.",
         thumb: "",
         venue: "AAAI 2027",
+        tag: "Oral",
         venueHref: "https://arxiv.org/pdf/2606.10738",
         links: [
           {

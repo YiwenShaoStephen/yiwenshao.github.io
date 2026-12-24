@@ -1,0 +1,85 @@
+---
+/**
+ * A figure that starts at the text column's left edge and, on wide screens, extends to the
+ * right up to 960 px so the text inside it stays legible. The caption keeps the text width.
+ * - HTML pages (e.g. an animated SVG page in /public) are embedded in an iframe.
+ * - Images (png/jpg/svg/webp) are shown inline and link to the full-size file.
+ */
+interface Props {
+  /** Path relative to /public, e.g. "blog/full-duplex-2027/fig1.html". */
+  src: string;
+  /** iframe title, or image alt text. */
+  title: string;
+  /** CSS aspect-ratio of an embedded page, e.g. "1232 / 614". Not needed for images. */
+  ratio?: string;
+  caption?: string;
+}
+const { src, title, ratio, caption } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const url = `${base}/${src}`;
+const isImage = /\.(png|jpe?g|svg|webp)$/i.test(src);
+---
+
+<figure class="frame-fig">
+  {
+    isImage ? (
+      <a href={url} target="_blank" rel="noopener" title="Open full size">
+        <img src={url} alt={title} loading="lazy" />
+      </a>
+    ) : (
+      <iframe src={url} title={title} loading="lazy" style={ratio ? `aspect-ratio: ${ratio}` : undefined} />
+    )
+  }
+  {
+    (caption || !isImage) && (
+      <figcaption class="caption">
+        {caption && <span set:html={caption} />}
+        {!isImage && (
+          <a class="full" href={url} target="_blank" rel="noopener">
+            Open full size ↗
+          </a>
+        )}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .frame-fig {
+    width: 100%;
+    margin: 2rem 0 2.4rem;
+  }
+  /* The column is centered and 45rem wide with 1.4rem padding, so its text starts at
+     50vw - 22.5rem + 1.4rem. The figure may run to 1.5rem from the right edge of the
+     window: 100vw - (50vw - 21.1rem) - 1.5rem = 50vw + 19.6rem, capped at 960 px. */
+  @media (min-width: 760px) {
+    .frame-fig { width: min(960px, 50vw + 19.6rem); }
+    .frame-fig .caption { max-width: calc(45rem - 2.8rem); }
+  }
+  .frame-fig iframe,
+  .frame-fig img {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+  .frame-fig img {
+    height: auto;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+  }
+  .frame-fig .caption {
+    margin: 0.8rem 0 0;
+    font-family: var(--p-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--fg-3);
+    letter-spacing: 0.04em;
+  }
+  .frame-fig .full {
+    margin-left: 0.6em;
+    white-space: nowrap;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .frame-fig .full:hover { text-decoration: underline; }
+</style>

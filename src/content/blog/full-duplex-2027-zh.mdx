@@ -1,0 +1,164 @@
+---
+title: "Full-Duplex 是下一个 ReAct：2027 年的六个方向"
+description: 全双工正在成为多模态交互的新范式。它从哪里来，以及 2027 年的六个方向，从 benchmark 到机器人。
+pubDate: 2026-12-24
+lang: zh
+translation: full-duplex-2027
+tags: [full-duplex, nuplex, system-1-system-2]
+highlight: "Full-Duplex"
+ogImage: images/og-full-duplex-2027.png
+byline: Yiwen Shao · 创始科学家 @ <a href="https://www.nuancelabs.ai">Nuance Labs</a>, <a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona">Nuplex</a><span class="sub">前腾讯混元 & AI Lab，JHU PhD</span>
+---
+
+import FrameFigure from "../../components/blog/FrameFigure.astro";
+import XPost from "../../components/blog/XPost.astro";
+
+## 全双工的兴起
+
+[Skydive](https://openai.com/index/meet-skydive) 自 OpenAI 12 月 14 日发布以来一直在刷屏。它的独特之处在于全双工：可以边听边输出，再配合异步 harness，解锁了极致的人机交互速度。Skydive 并不是孤例。同一周，Google 发布了 [Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)，Thinking Machines 开放了 [Inkling Interaction](https://thinkingmachines.ai/news/inkling-interaction/)，OpenAI 推出了 [GPT-Live-1.2](https://openai.com/index/introducing-gpt-live-1-2/)。一个月前，我们 [Nuance Labs](https://www.nuancelabs.ai/) 也发布了 [Nuplex](https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona)，就是爆火的 [Emma/Nora](https://app.nuancelabs.ai/) 背后的系统。
+
+领先的系统正在收敛到同一种设计：System 1 负责快速响应，System 2 负责慢速推理（图 1）。[Thinking Machines 的 interaction models](https://thinkingmachines.ai/blog/interaction-models/) 把一个快速的交互模型和一个异步的后台模型配在一起，[GPT-Live](https://openai.com/index/introducing-gpt-live) 则在继续对话的同时，把更难的任务交给 GPT-5.5。
+
+<FrameFigure
+  src="blog/full-duplex-2027/fig1.html"
+  title="图 1：System 1 负责说，System 2 负责想"
+  ratio="1232 / 614"
+  caption="图 1 — System 1 负责说，System 2 负责想。全双工模型以 80&nbsp;ms 的帧时钟维持对话，推理 agent 在后台工作，两者通过异步 harness 交换类型化的事件。时长仅为示意。"
+/>
+
+语音对话走到今天经历了三步。最早是级联：ASR → LLM → TTS，由 VAD 决定轮次。然后是端到端的 speech-to-speech，代表是 [Qwen-Omni](https://qwenlm.github.io/blog/qwen2.5-omni/) 这类 Thinker-Talker 架构，轮次依旧交给外接的 semantic VAD 或 turn detector，这类模型常被称为 *realtime* 模型。这两条路线一直是应用的主流，核心原因是对话模型最关键的是底层 LLM 的智力。原生全双工（常被称为 *live*）最早是 2024 年由 [Moshi](https://arxiv.org/abs/2410.00037) 破圈的。它把听和说两条 channel 融合成一个输入，无需外接模型控制轮次，但可控性太差、智力损失太大，所以很少进入产品。
+
+转机出现在文本 LLM 的推理和 agentic 能力越来越强。一个中台文本 LLM 就能调用工具、处理任务，根本没有必要用一个 single model 覆盖全部模态。多模态剩下的是感知和交互：感知正逐渐被基模吞并，交互则需要一个专门的交互模型。全双工就是最好的交互模型。从 2024 年到 2026 年，对外可用的原生全双工模型或 API 从 2 个增长到 8 个，再到 34 个（图 2）。
+
+<FrameFigure
+  src="blog/full-duplex-2027/fig2.png"
+  title="图 2：2024–2026 年发布的所有实时语音模型，按季度排列。对外可用的原生全双工模型或 API 从 2024 年的 2 个增长到 2025 年的 8 个、2026 年的 34 个。"
+  caption="图 2 — 2024–2026 年发布的所有实时语音模型，按季度排列。原生全双工模型在横轴上方，灰色名字表示未对外开放。点击查看大图。"
+/>
+
+我从 2024 年开始做这个问题，先是在腾讯做混元 Speech，现在在 Nuance Labs 做 Nuplex。我相信全双工会成为多模态交互中 [ReAct](https://arxiv.org/abs/2210.03629) 式的新范式。基于我自己的观察和预测，下面是我认为 2027 年全双工的几大方向，从易到难，scope 从小到大：给初学者一些切入点，也给已经在这个领域的同行一些可以讨论的开放问题。
+
+## 1. 全双工 benchmark：交互远不止 turn-taking
+
+全双工目前还没有统一的标杆：各家报告的 benchmark 组合都不一样，往往还包括自家做的。最接近标准的是 [Artificial Analysis](https://artificialanalysis.ai/speech-to-speech) 的 speech-to-speech 榜单，它用 [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) v1 和 v1.5 的一个子集给对话动态打分：pause handling、turn-taking、interruption handling 和 backchannel。这个榜单已经 saturate 了（图 3）：33 个模型里有 22 个得分在 91% 以上，前三名相差不到 0.5 分，turn-based 模型和原生全双工模型的得分也在同一区间。
+
+<FrameFigure
+  src="blog/full-duplex-2027/fig-aa-fdb.png"
+  title="图 3：Artificial Analysis speech-to-speech 榜单上的对话动态得分，是 Full-Duplex-Bench v1 和 v1.5 的一个子集。33 个模型中有 22 个得分在 91% 以上。"
+  caption="图 3 — Artificial Analysis speech-to-speech 榜单上的对话动态得分（Full-Duplex-Bench v1 和 v1.5 的子集）。截图于 2026 年 12 月 24 日，33 个模型中最低的两个没有截入。点击查看大图。"
+/>
+
+新的 benchmark 需要拓展交互类别和场景，更丰富，也更难。真实的人机交互远远多于 turn-taking、backchannel、pause handling 和 interruption：它还包括多轮任务、工具调用、多个说话人、视觉线索，以及模型的行为会改变它接下来感知到什么的闭环。Full-Duplex-Bench 自己也在往前走，[v2](https://arxiv.org/abs/2510.07838) 加入了多轮任务，[v3](https://arxiv.org/abs/2604.04847) 加入了工具调用，但还没有哪个新 benchmark 成为统一标杆。做 benchmark 不需要预训练预算，所以这是最容易入门的方向。我预计 2027 年会有一个覆盖这些类别的 benchmark 取代 Artificial Analysis 的那个子集，成为统一标杆。
+
+## 2. 全双工 + X：垂类可以打开新市场
+
+X 是一个垂类：比如 + music 用来唱歌，+ multiparty / multi-speaker 用于多人或多 agent 协作的会议。Omni、speech 和 audio LLM 的发展历程在这里很有参考价值。这些 niche 方向虽说最终可能被基模吞掉，但垂类研究可能会打开新的应用市场，或者至少给基模提供后训练数据。
+
+有些 X 已经起步。同声传译天然就是全双工，比如字节的 [Seed LiveInterpret 2.0](https://arxiv.org/abs/2507.17527)。音乐方面，Google 的 [Magenta RealTime 3](https://huggingface.co/google/magenta-realtime-3) 实时接收用户的音频，同步输出伴奏；和用户一起唱，既合拍又在调上，目前仍是开放问题。多人对话方面，现有工作大多在研究多人场景里助手什么时候该说、该沉默、该停下。初创公司 Telos 展示了 [Telos-Live-1](https://teloslab.com/research/introducing-telos-live-1) 主持团队会议：把问题抛给合适的人，讨论进行的同时去查资料。但多个全双工 agent 同在一个会议里的工作，我还很少看到。之前 Moshi 是唯一被广泛使用的开源全双工基模，所以这类方向的工作很少。最近发布的各种开源全双工基模，比如 higurashi 的 [Haru-4B](https://huggingface.co/higurashi-ai/Haru-4B)，让这些方向有了更多探索的空间。我预计 2027 年会出现一大批基于这些开源基模的垂类全双工模型。
+
+## 3. 全双工 + 可控性：编排应该是双向的
+
+全双工模型的可控性有一些零星的工作，大多是在会话开始时设定 prompt。NVIDIA 的 [PersonaPlex](https://arxiv.org/abs/2602.06053) 用文本 prompt 和一段语音样本控制角色和音色，[F-Actor](https://arxiv.org/abs/2601.11329) 控制 backchannel、打断以及谁先开口，Scale AI 的 [SteerDuplex](https://arxiv.org/abs/2609.12623) 用 RL 让模型遵循关于语气、人设和风格的指令。
+
+现在的全双工编排还是单向的：System 1 给 System 2 发送 delegation 指令。好的编排应该是双向的，后台模型也能改变全双工前台的行为（图 4）。我预计 2027 年双向编排会成为领先系统的默认做法。
+
+<FrameFigure
+  src="blog/full-duplex-2027/fig-steer.svg"
+  title="图 4：现在 System 1 把任务委派给 System 2，System 2 只返回结果。在双向编排中，System 2 也能 steer System 1。"
+  caption="图 4 — 单向与双向编排。实线箭头传递控制，虚线箭头传递结果。点击查看大图。"
+/>
+
+## 4. 全双工 + 视觉：视频进，视频出
+
+全双工 + 视觉分为两个赛道。
+
+**AV2A.** 音频和视频输入，语音输出。这个赛道更偏基模，很多 big name 都在做：Google、Thinking Machines 和 OpenAI 12 月的发布都支持视频输入。视觉改变了全双工模型需要做的决策。只有音频时，开口的信号主要是用户的声音；有了视频，信号可能是用户做了什么、给你看了什么，模型要在没人叫它的时候主动开口，同时不能误报。视频 token 还得以交互所需的帧率流式输入。即便如此，AV2A 也在高校实验室力所能及的范围内：2026 年有好几篇论文都基于开源的 [MiniCPM-o 4.5](https://huggingface.co/openbmb/MiniCPM-o-4_5)。我预计 2027 年视频输入会成为新发布的全双工模型的标配。
+
+**AV2AV.** 音频和视频输入，语音和视频输出。这个赛道以人为中心：模型还要生成人脸或身体。它能给人机交互带来质变。在纯语音交互里，全双工和半双工的体验区别不大。但面对面时，看到对方是一张僵住的脸，和看到一张有各种视觉互动和回应的脸，体验完全不一样，比如 [Nuplex](https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona)（图 5）。很多场景会因此解锁，比如语言陪练。开放问题是用因果生成器在打断中保持语音、表情和身体的同步，而且这仍然需要一支能训练视频生成的团队。
+
+<XPost
+  url="https://x.com/teddywang86/status/2123018739272785987"
+  text="I Showed an AI Her Own Face in a Mirror"
+  name="teddywang86"
+  handle="teddywang86"
+  date="November 18, 2026"
+  caption="图 5 — 用户让 Nuplex persona Emma 在镜子里看到自己的脸。@teddywang86 于 2026 年 11 月 18 日发布在 X 上，截至 12 月 24 日播放量 2400 万。"
+/>
+
+## 5. 全双工 + computer use：难点在 harness
+
+Skydive 是参照：它一边听一边在桌面上操作，用户可以在任务中途改变方向，用户的输入会覆盖 agent 的动作。OpenAI 没有公开它是怎么做的，但语音 agent 已经在用同样的方式把任务交给后台模型（图 1）。开源工作正在追赶：[Skydive-Neo](https://arxiv.org/abs/2612.36607) 在预训练 VLM 上加入了屏幕感知和 GUI 操作，不过评测规模还很小。
+
+难点更多在 harness，而不在模型。System 1 怎么汇报进度又不跟用户抢话？用户纠正时，已经在执行的动作是取消、修补还是做完？OSWorld 衡量的是任务有没有完成，而不是交互，那这些该怎么评测？入门成本很低：一个开源全双工模型做 System 1，一个现成的 computer-use agent 做 System 2，要做的是两者之间的协议。我预计 2027 年其他前沿实验室也会推出自己的全双工 computer-use agent，竞争会集中在 harness 上。
+
+## 6. 全双工 + 机器人：最难，也最关键
+
+机器人领域已经把 System 1 和 System 2 分开了：Figure 的 [Helix](https://www.figure.ai/news/helix) 在 200 Hz 的视觉运动策略之上跑一个 7–9 Hz 的 VLM。缺的是上层的全双工对话。大多数机器人 agent 仍是半双工，新指令要等当前动作结束。
+
+Skydive 发布当天，Tutor Intelligence 用一个临时搭的接口把它接到了自家机器人上，它听一句语音指令就零样本完成了一个简单任务（图 6）。不过，更好的设计是一个直接控制机器人的系统，而不是通过 computer-use 动作去控制。
+
+<XPost
+  url="https://x.com/joshgruenstein/status/2132690652102037679"
+  text="Skydive is a robot foundation model! If you can take in video and generate computer use actions at 5hz, you can probably control a robot."
+  name="Josh Gruenstein"
+  handle="joshgruenstein"
+  date="December 14, 2026"
+  caption="图 6 — Skydive 通过临时搭建的接口，听语音指令零样本控制机器人。Josh Gruenstein（Tutor Intelligence）于 2026 年 12 月 14 日发布在 X 上，未剪辑，1 倍速。"
+/>
+
+全双工版本的工作从 2025 年底开始升温，最早是 [VITA-E](https://arxiv.org/abs/2510.21817)，它能同时看、听、说和动作，并且随时可以被打断。更新的论文会在动作中途修改机器人的目标，在人形机器人上同时生成语音和全身动作，并为闭环人机交互建立 benchmark。这是最难的方向：三个时钟（语音、推理和运动控制）而不是两个，动作无法撤销，数据必须来自真实世界。这也是我认为全双工最关键的地方，因为一个无法被打断的机器人就是一个安全问题。
+
+## 结语
+
+ReAct 成了几乎所有 agent 都在跑的循环，此后大部分工作都花在它周围：工具、harness 和评测。全双工正在走到同样的节点。领先的系统已经收敛到同一种设计，开源基模也已经有了，工作正在转向上面这六个方向：怎么衡量交互，打开哪些垂类，两套系统怎么互相 steer，以及怎么把它带到视频、电脑和机器人上。如果你正在做其中任何一个方向，欢迎交流。
+
+## 引用
+
+引用格式：
+
+Shao, Yiwen. (Dec 2026). Full-Duplex Is the Next ReAct: Six Directions for 2027. https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027/
+
+或
+
+```bibtex
+@misc{shao2026fullduplex,
+  author       = {Shao, Yiwen},
+  title        = {Full-Duplex Is the Next {ReAct}: Six Directions for 2027},
+  year         = {2026},
+  month        = dec,
+  howpublished = {\url{https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027/}}
+}
+```
+
+## 参考文献
+
+<div class="post-refs">
+
+1. OpenAI. "[Meet Skydive](https://openai.com/index/meet-skydive)." Dec 2026.
+2. Google. "[Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)." Dec 2026.
+3. Thinking Machines Lab. "[Introducing Inkling Interaction](https://thinkingmachines.ai/news/inkling-interaction/)." Dec 2026.
+4. OpenAI. "[Introducing GPT-Live-1.2 with full-duplex video](https://openai.com/index/introducing-gpt-live-1-2/)." Dec 2026.
+5. Nuance Labs. "[Meet Emma, the First Nuplex Persona](https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona)." Nov 2026.
+6. Thinking Machines Lab. "[Interaction Models: A Scalable Approach to Human-AI Collaboration](https://thinkingmachines.ai/blog/interaction-models/)." May 2026.
+7. OpenAI. "[Introducing GPT-Live](https://openai.com/index/introducing-gpt-live)." Jul 2026.
+8. Xu et al. "[Qwen2.5-Omni Technical Report](https://arxiv.org/abs/2503.20215)." arXiv:2503.20215 (2025).
+9. Défossez et al. "[Moshi: a speech-text foundation model for real-time dialogue](https://arxiv.org/abs/2410.00037)." arXiv:2410.00037 (2024).
+10. Yao et al. "[ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)." ICLR 2023.
+11. Artificial Analysis. "[Speech to Speech AI Model & Provider Leaderboard](https://artificialanalysis.ai/speech-to-speech)." Accessed Dec 2026.
+12. Lin et al. "[Full-Duplex-Bench: A Benchmark to Evaluate Full-duplex Spoken Dialogue Models on Turn-taking Capabilities](https://arxiv.org/abs/2503.04721)." arXiv:2503.04721 (2025).
+13. Lin et al. "[Full-Duplex-Bench v1.5: Evaluating Overlap Handling for Full-Duplex Speech Models](https://arxiv.org/abs/2507.23159)." arXiv:2507.23159 (2025).
+14. Lin et al. "[Full-Duplex-Bench-v2: A Multi-Turn Evaluation Framework for Duplex Dialogue Systems with an Automated Examiner](https://arxiv.org/abs/2510.07838)." arXiv:2510.07838 (2025).
+15. Lin et al. "[Full-Duplex-Bench-v3: Benchmarking Tool Use for Full-Duplex Voice Agents Under Real-World Disfluency](https://arxiv.org/abs/2604.04847)." arXiv:2604.04847 (2026).
+16. Cheng et al. "[Seed LiveInterpret 2.0: End-to-end Simultaneous Speech-to-speech Translation with Your Voice](https://arxiv.org/abs/2507.17527)." arXiv:2507.17527 (2025).
+17. Google DeepMind. "[Magenta RealTime 3](https://huggingface.co/google/magenta-realtime-3)." Hugging Face model card, Dec 2026.
+18. Telos. "[Introducing Telos-Live-1](https://teloslab.com/research/introducing-telos-live-1)." Nov 2026.
+19. higurashi-ai. "[Haru-4B](https://huggingface.co/higurashi-ai/Haru-4B)." Hugging Face model card, Nov 2026.
+20. Roy et al. "[PersonaPlex: Voice and Role Control for Full Duplex Conversational Speech Models](https://arxiv.org/abs/2602.06053)." arXiv:2602.06053 (2026).
+21. Züfle et al. "[F-Actor: Controllable Conversational Behaviour in Full-Duplex Models](https://arxiv.org/abs/2601.11329)." arXiv:2601.11329 (2026).
+22. Tyagi et al. "[SteerDuplex: Steerable Duplex Speech Dialogue Models](https://arxiv.org/abs/2609.12623)." arXiv:2609.12623 (2026).
+23. Cui et al. "[MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction](https://arxiv.org/abs/2604.27393)." arXiv:2604.27393 (2026).
+24. Yu et al. "[Skydive-Neo: An Open-Source Native Full-Duplex Voice Computer-Use Agent](https://arxiv.org/abs/2612.36607)." arXiv:2612.36607 (2026).
+25. Figure. "[Helix: A Vision-Language-Action Model for Generalist Humanoid Control](https://www.figure.ai/news/helix)." Feb 2025.
+26. Liu et al. "[VITA-E: Natural Embodied Interaction with Concurrent Seeing, Hearing, Speaking, and Acting](https://arxiv.org/abs/2510.21817)." arXiv:2510.21817 (2025).
+
+</div>

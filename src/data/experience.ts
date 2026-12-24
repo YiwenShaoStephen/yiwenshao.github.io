@@ -24,7 +24,7 @@ export const experience: ExperienceItem[] = [
   {
     role: "Audio Understanding Lead",
     org: "Tencent HY & AI Lab",
-    orgHref: "https://github.com/Tencent-Hunyuan",
+    orgHref: "https://hy.tencent.ai/",
     location: "Bellevue",
     period: "2024.09 — 2026.04",
     advisorLinks: [

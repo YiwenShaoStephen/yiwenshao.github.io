@@ -26,12 +26,7 @@ export const updates: UpdateEntry[] = [
   {
     date: "2026-12",
     kind: "paper",
-    body: '<a class="venue-badge" href="https://aaai.org/conference/aaai/aaai-27/">AAAI 2027</a> 1 paper accepted: <a href="https://arxiv.org/pdf/2606.10738"><strong>Spatial-Omni</strong></a> — spatial audio (FOA) understanding for Omni LLMs.',
-  },
-  {
-    date: "2026-11",
-    kind: "paper",
-    body: '<a class="venue-badge" href="https://arxiv.org/pdf/2611.14908">Tech Report</a> <a href="https://arxiv.org/pdf/2611.14908"><strong>Hy ASR 3.0</strong></a> technical report released (I led audio encoder pretraining while at Tencent HY).',
+    body: '<a class="venue-badge" href="https://aaai.org/conference/aaai/aaai-27/">AAAI 2027</a> 1 paper accepted: <a href="https://arxiv.org/pdf/2606.10738"><strong>Spatial-Omni</strong></a> (<span style="color: var(--highlight); font-weight: 600;">Oral</span>) — spatial audio (FOA) understanding for Omni LLMs.',
   },
   {
     date: "2026-11",

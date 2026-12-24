@@ -1,0 +1,164 @@
+---
+title: "Full-Duplex Is the Next ReAct: Six Directions for 2027"
+description: Full-duplex is becoming the new paradigm for multimodal interaction. Where it came from, and six directions for 2027, from benchmarks to robotics.
+pubDate: 2026-12-24
+lang: en
+translation: full-duplex-2027-zh
+tags: [full-duplex, nuplex, system-1-system-2]
+highlight: "Full-Duplex"
+ogImage: images/og-full-duplex-2027.png
+byline: Yiwen Shao · Founding Scientist @ <a href="https://www.nuancelabs.ai">Nuance Labs</a>, <a href="https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona">Nuplex</a><span class="sub">ex-Tencent HY & AI Lab, JHU PhD</span>
+---
+
+import FrameFigure from "../../components/blog/FrameFigure.astro";
+import XPost from "../../components/blog/XPost.astro";
+
+## The rise of full-duplex
+
+[Skydive](https://openai.com/index/meet-skydive) has been everywhere since OpenAI launched it on Dec 14. What differentiates it is full-duplex: it listens and outputs at the same time, and paired with an async harness, that unlocks the fastest human-computer interaction possible. Skydive isn't alone. The same week, Google released [Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/), Thinking Machines opened up [Inkling Interaction](https://thinkingmachines.ai/news/inkling-interaction/), and OpenAI shipped [GPT-Live-1.2](https://openai.com/index/introducing-gpt-live-1-2/). A month earlier, we at [Nuance Labs](https://www.nuancelabs.ai/) released [Nuplex](https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona), the system behind the viral [Emma/Nora](https://app.nuancelabs.ai/).
+
+The leading systems are converging on one design: System 1 for fast responses, System 2 for slow reasoning (Figure 1). [Thinking Machines' interaction models](https://thinkingmachines.ai/blog/interaction-models/) pair a fast interaction model with an asynchronous background model, and [GPT-Live](https://openai.com/index/introducing-gpt-live) delegates harder work to GPT-5.5 while it keeps talking.
+
+<FrameFigure
+  src="blog/full-duplex-2027/fig1.html"
+  title="Figure 1: System 1 talks, System 2 thinks"
+  ratio="1232 / 614"
+  caption="fig. 1 — System 1 talks, System 2 thinks. A full-duplex model holds the conversation on an 80&nbsp;ms frame clock while a reasoning agent works in the background; the two trade typed events through an async harness. Durations are illustrative."
+/>
+
+Spoken dialogue got here in three steps. First came the cascade: ASR → LLM → TTS, with VAD deciding turns. Then end-to-end speech-to-speech, represented by Thinker-Talker architectures like [Qwen-Omni](https://qwenlm.github.io/blog/qwen2.5-omni/), which still leave turns to an external semantic VAD or turn detector; these are often called *realtime* models. Both stayed mainstream because what matters most in a dialogue model is the intelligence of its LLM. Native full-duplex, often called *live*, was first broken out by [Moshi](https://arxiv.org/abs/2410.00037) in 2024. It fuses the listen and speak channels into one input and needs no turn model, but it was hard to control and lost too much intelligence, so it rarely reached products.
+
+That changed as text LLMs got stronger at reasoning and agentic tasks. A central text LLM can call tools and handle the task, so no single model needs to cover every modality. What is left for multimodality is perception, which base models are gradually absorbing, and interaction, which needs a dedicated interaction model. Full-duplex is the best interaction model. From 2024 to 2026, native full-duplex models or APIs available to the public went from 2 to 8 to 34 (Figure 2).
+
+<FrameFigure
+  src="blog/full-duplex-2027/fig2.png"
+  title="Figure 2: every real-time speech model released 2024–2026, by quarter. Native full-duplex models or APIs available to the public grew from 2 in 2024 to 8 in 2025 and 34 in 2026."
+  caption="fig. 2 — Every real-time speech model released 2024–2026, by quarter. Native full-duplex models sit above the axis; gray names are not available to the public. Click to open full size."
+/>
+
+I have worked on this problem since 2024, first on HY Speech at Tencent, now on Nuplex at Nuance Labs, and I believe full-duplex will become a new, [ReAct](https://arxiv.org/abs/2210.03629)-style paradigm for multimodal interaction. Based on my own observations and predictions, below are the main full-duplex directions I see for 2027, from easy to hard, with scope growing from small to large: entry points for newcomers, and open questions for people already in the field.
+
+## 1. Full-duplex benchmarks: interaction is more than turn-taking
+
+There is no common yardstick for full-duplex yet; each lab reports its own mix of benchmarks, often including one of its own. The closest thing to a standard is the [Artificial Analysis](https://artificialanalysis.ai/speech-to-speech) speech-to-speech leaderboard, which scores conversational dynamics on a subset of [Full-Duplex-Bench](https://github.com/DanielLin94144/Full-Duplex-Bench) v1 and v1.5: pause handling, turn-taking, interruption handling and backchannels. It is already saturated (Figure 3). 22 of 33 models score 91% or higher, the top three are within 0.5 points, and turn-based models score in the same range as native full-duplex ones.
+
+<FrameFigure
+  src="blog/full-duplex-2027/fig-aa-fdb.png"
+  title="Figure 3: conversational dynamics on the Artificial Analysis speech-to-speech leaderboard, a subset of Full-Duplex-Bench v1 and v1.5. 22 of 33 models score 91% or higher."
+  caption="fig. 3 — Conversational dynamics on the Artificial Analysis speech-to-speech leaderboard (subset of Full-Duplex-Bench v1 and v1.5). Screenshot from Dec 24, 2026; the two lowest of 33 models are cut off. Click to open full size."
+/>
+
+New benchmarks need more interaction categories and more scenarios, and they need to be richer and harder. Real human-computer interaction is far more than turn-taking, backchannels, pause handling and interruption: it includes multi-turn tasks, tool use, several speakers, visual cues, and closed loops in which what the model does changes what it perceives next. Full-Duplex-Bench itself has moved on to multi-turn tasks in [v2](https://arxiv.org/abs/2510.07838) and tool use in [v3](https://arxiv.org/abs/2604.04847), but no newer benchmark has become a common yardstick yet. A benchmark needs no pretraining budget, which makes this the easiest direction to start in. In 2027, I expect a benchmark that covers these categories to replace the Artificial Analysis subset as the common yardstick.
+
+## 2. Full-duplex + X: verticals can open new markets
+
+X is a vertical: + music for singing, or + multiparty / multi-speaker for meetings where several people or agents work together. The history of omni, speech and audio LLMs is a useful guide here. Niche directions like these may eventually be absorbed by base models, but vertical research can open new application markets, or at least supply post-training data for the base models.
+
+Some X already have a start. Simultaneous interpretation is full-duplex by nature, as in ByteDance's [Seed LiveInterpret 2.0](https://arxiv.org/abs/2507.17527). For music, Google's [Magenta RealTime 3](https://huggingface.co/google/magenta-realtime-3) streams the user's live audio in and plays a synchronized accompaniment out; singing with the user, in time and in key, is still open. Multiparty work so far mostly asks when an assistant among several speakers should speak, stay silent or stop. The startup Telos has shown its [Telos-Live-1](https://teloslab.com/research/introducing-telos-live-1) leading a team meeting, directing questions to the right people and looking things up while the discussion goes on, but I have seen little on several full-duplex agents in one meeting. Until recently, Moshi was the only open full-duplex base model in wide use, so there was little work on directions like these. The open full-duplex base models released since, such as higurashi's [Haru-4B](https://huggingface.co/higurashi-ai/Haru-4B), leave much more room to explore them. In 2027, I expect a wave of vertical full-duplex models built on these open bases.
+
+## 3. Full-duplex + steerability: orchestration should be two-way
+
+There is scattered work on controlling full-duplex models, mostly through a prompt set at the start of a session. NVIDIA's [PersonaPlex](https://arxiv.org/abs/2602.06053) controls role and voice with a text prompt and a voice sample, [F-Actor](https://arxiv.org/abs/2601.11329) controls backchannels, interruptions and who speaks first, and Scale AI's [SteerDuplex](https://arxiv.org/abs/2609.12623) uses RL to make the model follow instructions on tone, persona and style.
+
+Full-duplex orchestration today still runs one way: System 1 sends delegation instructions to System 2. Good orchestration should be two-way, with the background model also able to change the behavior of the full-duplex front end (Figure 4). In 2027, I expect two-way orchestration to become the default in leading systems.
+
+<FrameFigure
+  src="blog/full-duplex-2027/fig-steer.svg"
+  title="Figure 4: today, System 1 delegates to System 2 and System 2 only returns results. In two-way orchestration, System 2 also steers System 1."
+  caption="fig. 4 — One-way vs two-way orchestration. Solid arrows carry control, dashed arrows carry results. Click to open full size."
+/>
+
+## 4. Full-duplex + vision: video in, and video out
+
+Full-duplex + vision splits into two tracks.
+
+**AV2A.** Audio and video in, voice out. This track is closer to base-model work, and many big names are on it: the December releases from Google, Thinking Machines and OpenAI all take video in. Vision changes what a full-duplex model has to decide. With audio alone, the cue to speak is mostly the user's voice. With video, it can be something the user does or shows, and the model has to speak up unprompted without false alarms. Video tokens also have to stream at the frame rate interaction needs. Even so, AV2A is within reach of a university lab: several 2026 papers build on the open [MiniCPM-o 4.5](https://huggingface.co/openbmb/MiniCPM-o-4_5). In 2027, I expect video input to become standard in new full-duplex releases.
+
+**AV2AV.** Audio and video in, voice and video out. This track is human-centric: the model also generates a face or body. It can change human-computer interaction qualitatively. In voice-only interaction, the experience of full-duplex and half-duplex differs little. Face to face, seeing a frozen face is completely different from seeing a face that interacts and acknowledges you visually, as in [Nuplex](https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona) (Figure 5). This unlocks many scenarios, such as language tutoring. The open problem is keeping voice, face and body in sync through interruptions with a causal generator, and it still needs a team that can train video generation.
+
+<XPost
+  url="https://x.com/teddywang86/status/2123018739272785987"
+  text="I Showed an AI Her Own Face in a Mirror"
+  name="teddywang86"
+  handle="teddywang86"
+  date="November 18, 2026"
+  caption="fig. 5 — A user shows Emma, a Nuplex persona, her own face in a mirror. Posted on X by @teddywang86 on Nov 18, 2026; 24M views by Dec 24."
+/>
+
+## 5. Full-duplex + computer use: the harness is the hard part
+
+Skydive is the reference point: it works on the desktop while it listens, the user can change direction mid-task, and user input overrides the agent. OpenAI has not disclosed how it is built, but voice agents already delegate work to a background model in the same way (Figure 1). Open work is catching up: [Skydive-Neo](https://arxiv.org/abs/2612.36607) adds screen perception and GUI actions to a pretrained VLM, though its evaluation is still small.
+
+The hard part is the harness more than the model. How does System 1 report progress without talking over the user? When a correction arrives, does an action already in flight get cancelled, patched or finished? And how do we evaluate any of this, when OSWorld measures task success, not interaction? The entry cost is low: an open full-duplex model as System 1, an existing computer-use agent as System 2, and the work is the protocol between them. In 2027, I expect the other frontier labs to ship full-duplex computer-use agents of their own, and the competition to be on the harness.
+
+## 6. Full-duplex + robotics: the hardest, and where it matters most
+
+Robotics already splits System 1 and System 2: Figure's [Helix](https://www.figure.ai/news/helix) runs a 7–9 Hz VLM over a 200 Hz visuomotor policy. What is missing is full-duplex conversation on top. Most robot agents are still half-duplex, so a new instruction waits until the current action ends.
+
+The day Skydive launched, Tutor Intelligence connected it to their robots through a makeshift interface, and it did a simple task zero-shot from a voice instruction (Figure 6). A better design, though, is a system that controls the robot directly, not through computer-use actions.
+
+<XPost
+  url="https://x.com/joshgruenstein/status/2132690652102037679"
+  text="Skydive is a robot foundation model! If you can take in video and generate computer use actions at 5hz, you can probably control a robot."
+  name="Josh Gruenstein"
+  handle="joshgruenstein"
+  date="December 14, 2026"
+  caption="fig. 6 — Skydive controlling a robot zero-shot from a voice instruction, through a makeshift interface. Posted on X by Josh Gruenstein (Tutor Intelligence) on Dec 14, 2026; unedited, at 1x speed."
+/>
+
+Work on the full-duplex version has picked up since late 2025, starting with [VITA-E](https://arxiv.org/abs/2510.21817), which sees, hears, speaks and acts concurrently and can be interrupted at any point. Newer papers revise a robot's goal mid-action, generate speech and whole-body motion together on humanoids, and benchmark closed-loop human-robot interaction. This is the hardest direction: three clocks (speech, reasoning and motor control) instead of two, actions that cannot be undone, and data that has to come from the real world. It is also where I expect full-duplex to matter most, because a robot that cannot be interrupted is a safety problem.
+
+## Closing
+
+ReAct became the loop that nearly every agent runs on, and most of the work since has gone into what sits around it: tools, harnesses and evaluation. Full-duplex is reaching the same point. The leading systems have converged on one design, open base models are available, and the work is moving to the six directions above: how to measure interaction, which verticals to open, how the two systems steer each other, and how to carry it to video, computers and robots. If you are working on any of them, I would be glad to hear from you.
+
+## Citation
+
+Cited as:
+
+Shao, Yiwen. (Dec 2026). Full-Duplex Is the Next ReAct: Six Directions for 2027. https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027/
+
+Or
+
+```bibtex
+@misc{shao2026fullduplex,
+  author       = {Shao, Yiwen},
+  title        = {Full-Duplex Is the Next {ReAct}: Six Directions for 2027},
+  year         = {2026},
+  month        = dec,
+  howpublished = {\url{https://yiwenshaostephen.github.io/yiwenshao.github.io/blog/full-duplex-2027/}}
+}
+```
+
+## References
+
+<div class="post-refs">
+
+1. OpenAI. "[Meet Skydive](https://openai.com/index/meet-skydive)." Dec 2026.
+2. Google. "[Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)." Dec 2026.
+3. Thinking Machines Lab. "[Introducing Inkling Interaction](https://thinkingmachines.ai/news/inkling-interaction/)." Dec 2026.
+4. OpenAI. "[Introducing GPT-Live-1.2 with full-duplex video](https://openai.com/index/introducing-gpt-live-1-2/)." Dec 2026.
+5. Nuance Labs. "[Meet Emma, the First Nuplex Persona](https://www.nuancelabs.ai/research/meet-emma-the-first-nuplex-persona)." Nov 2026.
+6. Thinking Machines Lab. "[Interaction Models: A Scalable Approach to Human-AI Collaboration](https://thinkingmachines.ai/blog/interaction-models/)." May 2026.
+7. OpenAI. "[Introducing GPT-Live](https://openai.com/index/introducing-gpt-live)." Jul 2026.
+8. Xu et al. "[Qwen2.5-Omni Technical Report](https://arxiv.org/abs/2503.20215)." arXiv:2503.20215 (2025).
+9. Défossez et al. "[Moshi: a speech-text foundation model for real-time dialogue](https://arxiv.org/abs/2410.00037)." arXiv:2410.00037 (2024).
+10. Yao et al. "[ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)." ICLR 2023.
+11. Artificial Analysis. "[Speech to Speech AI Model & Provider Leaderboard](https://artificialanalysis.ai/speech-to-speech)." Accessed Dec 2026.
+12. Lin et al. "[Full-Duplex-Bench: A Benchmark to Evaluate Full-duplex Spoken Dialogue Models on Turn-taking Capabilities](https://arxiv.org/abs/2503.04721)." arXiv:2503.04721 (2025).
+13. Lin et al. "[Full-Duplex-Bench v1.5: Evaluating Overlap Handling for Full-Duplex Speech Models](https://arxiv.org/abs/2507.23159)." arXiv:2507.23159 (2025).
+14. Lin et al. "[Full-Duplex-Bench-v2: A Multi-Turn Evaluation Framework for Duplex Dialogue Systems with an Automated Examiner](https://arxiv.org/abs/2510.07838)." arXiv:2510.07838 (2025).
+15. Lin et al. "[Full-Duplex-Bench-v3: Benchmarking Tool Use for Full-Duplex Voice Agents Under Real-World Disfluency](https://arxiv.org/abs/2604.04847)." arXiv:2604.04847 (2026).
+16. Cheng et al. "[Seed LiveInterpret 2.0: End-to-end Simultaneous Speech-to-speech Translation with Your Voice](https://arxiv.org/abs/2507.17527)." arXiv:2507.17527 (2025).
+17. Google DeepMind. "[Magenta RealTime 3](https://huggingface.co/google/magenta-realtime-3)." Hugging Face model card, Dec 2026.
+18. Telos. "[Introducing Telos-Live-1](https://teloslab.com/research/introducing-telos-live-1)." Nov 2026.
+19. higurashi-ai. "[Haru-4B](https://huggingface.co/higurashi-ai/Haru-4B)." Hugging Face model card, Nov 2026.
+20. Roy et al. "[PersonaPlex: Voice and Role Control for Full Duplex Conversational Speech Models](https://arxiv.org/abs/2602.06053)." arXiv:2602.06053 (2026).
+21. Züfle et al. "[F-Actor: Controllable Conversational Behaviour in Full-Duplex Models](https://arxiv.org/abs/2601.11329)." arXiv:2601.11329 (2026).
+22. Tyagi et al. "[SteerDuplex: Steerable Duplex Speech Dialogue Models](https://arxiv.org/abs/2609.12623)." arXiv:2609.12623 (2026).
+23. Cui et al. "[MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction](https://arxiv.org/abs/2604.27393)." arXiv:2604.27393 (2026).
+24. Yu et al. "[Skydive-Neo: An Open-Source Native Full-Duplex Voice Computer-Use Agent](https://arxiv.org/abs/2612.36607)." arXiv:2612.36607 (2026).
+25. Figure. "[Helix: A Vision-Language-Action Model for Generalist Humanoid Control](https://www.figure.ai/news/helix)." Feb 2025.
+26. Liu et al. "[VITA-E: Natural Embodied Interaction with Concurrent Seeing, Hearing, Speaking, and Acting](https://arxiv.org/abs/2510.21817)." arXiv:2510.21817 (2025).
+
+</div>

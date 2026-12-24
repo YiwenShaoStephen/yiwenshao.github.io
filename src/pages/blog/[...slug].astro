@@ -3,7 +3,11 @@ import { getCollection, render } from "astro:content";
 import Post from "../../layouts/Post.astro";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  // Drafts get a page in `astro dev` only, so they can be previewed by URL.
+  const posts = await getCollection(
+    "blog",
+    ({ data }) => import.meta.env.DEV || !data.draft
+  );
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -20,6 +24,7 @@ const { Content, headings } = await render(post);
   pubDate={post.data.pubDate}
   lang={post.data.lang}
   byline={post.data.byline}
+  highlight={post.data.highlight}
   translation={post.data.translation}
   ogImage={post.data.ogImage}
   headings={headings}

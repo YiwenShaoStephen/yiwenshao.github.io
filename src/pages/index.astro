@@ -4,8 +4,8 @@ import Header from "../components/Header.astro";
 import About from "../components/About.astro";
 import Sidebar from "../components/Sidebar.astro";
 import Career from "../components/Career.astro";
-import Waveform from "../components/Waveform.astro";
 import Icon from "../components/icons/Icon.astro";
+import PostCard from "../components/PostCard.astro";
 import { getCollection } from "astro:content";
 import { site } from "../data/site";
 import { updates } from "../data/updates";
@@ -14,7 +14,10 @@ import { talks } from "../data/talks";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+// Drafts are listed in `astro dev` only (marked DRAFT), never in a build.
+const posts = (
+  await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft)
+).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 const ids = new Set(posts.map((p) => p.id));
@@ -39,16 +42,6 @@ const postRows = posts
 
     <main>
       <About />
-
-      <section class="lead">
-        <Waveform />
-        <div class="hiring">
-          <strong class="tag">📢 We're hiring</strong> at
-          <a href="https://www.nuancelabs.ai/">Nuance Labs</a> — research scientists
-          and interns in MLLM / LLM. Reach out via
-          <a href="mailto:yshao18@jhu.edu">email</a>.
-        </div>
-      </section>
 
 
     <!-- ───────────────── news ───────────────── -->
@@ -97,23 +90,7 @@ const postRows = posts
               : p.data.translation && ids.has(p.data.translation)
                 ? p.data.translation
                 : null;
-          return (
-            <article class="post-card">
-              <div class="d">{p.data.pubDate.toISOString().slice(0, 10)}</div>
-              <h3>
-                <a href={`${base}/blog/${p.id}/`}>{p.data.title}</a>
-              </h3>
-              <p>{p.data.description}</p>
-              <div class="langs">
-                <a href={`${base}/blog/${p.id}/`}>
-                  {p.data.lang === "en" ? "EN" : "中文"}
-                </a>
-                {zhId && p.data.lang === "en" && (
-                  <a href={`${base}/blog/${zhId}/`}>中文</a>
-                )}
-              </div>
-            </article>
-          );
+          return <PostCard post={p} zhId={zhId} />;
         })
       }
       <div class="sec-more"><a href={`${base}/blog/`}>All posts →</a></div>
